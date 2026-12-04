@@ -1,0 +1,7 @@
+node_modules
+.git
+.env
+.football-iq
+frontend/dist
+**/__pycache__
+docs/screenshots

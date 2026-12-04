@@ -1,0 +1,8 @@
+node_modules/
+.env
+*.sqlite*
+frontend/dist/
+__pycache__/
+.venv/
+*.log
+.football-iq/

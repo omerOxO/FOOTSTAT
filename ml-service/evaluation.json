@@ -1,0 +1,226 @@
+{
+  "version": "gru-league-2024.1",
+  "createdAt": "2026-12-03T19:41:01.669943+00:00",
+  "archiveRows": 12513,
+  "archiveSHA256": "fef7ff647765ae88fe453cdf5e966c6482b6a979ad0f2a90f171f502c2b4f824",
+  "splits": {
+    "train": {
+      "count": 4458,
+      "first": "2019-12-07",
+      "last": "2023-06-04"
+    },
+    "validation": {
+      "count": 1491,
+      "first": "2023-08-11",
+      "last": "2024-06-02"
+    },
+    "test": {
+      "count": 1479,
+      "first": "2024-08-15",
+      "last": "2025-05-25"
+    }
+  },
+  "excludedInsufficientHistory": 5085,
+  "validationLogLoss": {
+    "GRU": 0.9810799956321716,
+    "Logistic regression": 0.9844670295715332,
+    "Random forest": 0.986522911718971
+  },
+  "temperature": 0.975,
+  "epochs": 10,
+  "outcomes": [
+    "home",
+    "draw",
+    "away"
+  ],
+  "metrics": {
+    "GRU": {
+      "accuracy": 0.5233265720081136,
+      "macroPrecision": 0.4315452429487518,
+      "macroRecall": 0.4557581462513001,
+      "macroF1": 0.3931667238714067,
+      "logLoss": 0.987830763461053,
+      "brier": 0.5897675501182419,
+      "ece": 0.02043609136249078,
+      "calibration": [
+        {
+          "count": 211,
+          "meanConfidence": 0.37597093300979645,
+          "accuracy": 0.38388625592417064
+        },
+        {
+          "count": 462,
+          "meanConfidence": 0.4485234848885601,
+          "accuracy": 0.4393939393939394
+        },
+        {
+          "count": 368,
+          "meanConfidence": 0.5457579887619369,
+          "accuracy": 0.5217391304347826
+        },
+        {
+          "count": 234,
+          "meanConfidence": 0.6460994379013197,
+          "accuracy": 0.6025641025641025
+        },
+        {
+          "count": 164,
+          "meanConfidence": 0.7419267648206572,
+          "accuracy": 0.7621951219512195
+        },
+        {
+          "count": 37,
+          "meanConfidence": 0.8299487492496029,
+          "accuracy": 0.7837837837837838
+        },
+        {
+          "count": 3,
+          "meanConfidence": 0.9071088844243334,
+          "accuracy": 1.0
+        }
+      ],
+      "confusion": [
+        [
+          508,
+          1,
+          118
+        ],
+        [
+          243,
+          1,
+          130
+        ],
+        [
+          211,
+          2,
+          265
+        ]
+      ]
+    },
+    "Logistic regression": {
+      "accuracy": 0.5192697768762677,
+      "macroPrecision": 0.4231564039450794,
+      "macroRecall": 0.4540350851023545,
+      "macroF1": 0.399644828399715,
+      "logLoss": 0.9880975484848022,
+      "brier": 0.589826396202461,
+      "ece": 0.019865346124157714,
+      "calibration": [
+        {
+          "count": 206,
+          "meanConfidence": 0.37601351737976074,
+          "accuracy": 0.38349514563106796
+        },
+        {
+          "count": 472,
+          "meanConfidence": 0.4492323398590088,
+          "accuracy": 0.4343220338983051
+        },
+        {
+          "count": 362,
+          "meanConfidence": 0.5486289858818054,
+          "accuracy": 0.5165745856353591
+        },
+        {
+          "count": 248,
+          "meanConfidence": 0.6484864354133606,
+          "accuracy": 0.6209677419354839
+        },
+        {
+          "count": 158,
+          "meanConfidence": 0.7433767914772034,
+          "accuracy": 0.740506329113924
+        },
+        {
+          "count": 32,
+          "meanConfidence": 0.8383669853210449,
+          "accuracy": 0.78125
+        },
+        {
+          "count": 1,
+          "meanConfidence": 0.9076383709907532,
+          "accuracy": 1.0
+        }
+      ],
+      "confusion": [
+        [
+          499,
+          12,
+          116
+        ],
+        [
+          241,
+          6,
+          127
+        ],
+        [
+          206,
+          9,
+          263
+        ]
+      ]
+    },
+    "Random forest": {
+      "accuracy": 0.5233265720081136,
+      "macroPrecision": 0.44680703366873065,
+      "macroRecall": 0.45686524427926295,
+      "macroF1": 0.39953779093198527,
+      "logLoss": 0.9975374878847004,
+      "brier": 0.5955609777974714,
+      "ece": 0.01833761280769003,
+      "calibration": [
+        {
+          "count": 188,
+          "meanConfidence": 0.3744856440570229,
+          "accuracy": 0.4095744680851064
+        },
+        {
+          "count": 592,
+          "meanConfidence": 0.4518724254708753,
+          "accuracy": 0.46283783783783783
+        },
+        {
+          "count": 409,
+          "meanConfidence": 0.5478328619145725,
+          "accuracy": 0.5354523227383863
+        },
+        {
+          "count": 217,
+          "meanConfidence": 0.647893737847811,
+          "accuracy": 0.6774193548387096
+        },
+        {
+          "count": 70,
+          "meanConfidence": 0.7428429756032779,
+          "accuracy": 0.7714285714285715
+        },
+        {
+          "count": 3,
+          "meanConfidence": 0.8128616046012201,
+          "accuracy": 1.0
+        }
+      ],
+      "confusion": [
+        [
+          506,
+          4,
+          117
+        ],
+        [
+          237,
+          5,
+          132
+        ],
+        [
+          207,
+          8,
+          263
+        ]
+      ]
+    }
+  },
+  "goalMAE": [
+    0.9438034296035767,
+    0.8724648356437683
+  ]
+}

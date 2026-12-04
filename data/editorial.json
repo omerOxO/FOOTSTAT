@@ -1,0 +1,342 @@
+{
+  "players": [
+    {
+      "id": "erling-haaland",
+      "name": "Erling Haaland",
+      "club": "Manchester City",
+      "country": "Norway",
+      "position": "Striker",
+      "shirt": 9,
+      "born": "2000-07-21",
+      "height": 195,
+      "photo": "/media/haaland.jpg",
+      "season": "2023/24",
+      "competition": "Premier League",
+      "scope": "Club league appearances",
+      "stats": {
+        "appearances": 31,
+        "goals": 27,
+        "assists": 5
+      },
+      "bio": "Haaland began his senior career at Bryne. He played in Norway, Austria and Germany before moving to Manchester City in July 2022.",
+      "career": [
+        "Bryne",
+        "Molde",
+        "Red Bull Salzburg",
+        "Borussia Dortmund",
+        "Manchester City"
+      ],
+      "bioSource": "https://www.mancity.com/players/erling-haaland",
+      "source": "https://www.premierleague.com/en/news/4029023",
+      "foot": "Left"
+    },
+    {
+      "id": "bukayo-saka",
+      "name": "Bukayo Saka",
+      "club": "Arsenal",
+      "country": "England",
+      "position": "Right winger",
+      "shirt": 7,
+      "born": "2001-09-05",
+      "height": 178,
+      "photo": "/media/saka.jpg",
+      "season": "2023/24",
+      "competition": "Premier League",
+      "scope": "Club league appearances",
+      "stats": {
+        "appearances": 35,
+        "goals": 16,
+        "assists": 9
+      },
+      "bio": "A Hale End academy graduate, Saka made his senior debut for Arsenal in November 2018. He started 35 league matches during the 2023/24 title challenge.",
+      "career": [
+        "Arsenal"
+      ],
+      "bioSource": "https://www.englandfootball.com/england/mens-senior-team/squad/Bukayo-Saka",
+      "source": "https://www.premierleague.com/en/news/4025790",
+      "foot": "Left"
+    },
+    {
+      "id": "cole-palmer",
+      "name": "Cole Palmer",
+      "club": "Chelsea",
+      "country": "England",
+      "position": "Attacking midfielder",
+      "shirt": 20,
+      "born": "2002-05-06",
+      "height": 185,
+      "photo": "/media/palmer.jpg",
+      "season": "2023/24",
+      "competition": "Premier League",
+      "scope": "Club league appearances",
+      "stats": {
+        "appearances": 33,
+        "goals": 22,
+        "assists": 11
+      },
+      "bio": "Palmer moved from Manchester City to Chelsea in September 2023 and made his senior England debut that November.",
+      "career": [
+        "Manchester City",
+        "Chelsea"
+      ],
+      "bioSource": "https://www.chelseafc.com/en/teams/profile/cole-palmer",
+      "source": "https://www.chelseafc.com/en/news/article/cole-palmer-named-2023-24-pfa-young-player-of-the-year",
+      "foot": "Left"
+    }
+  ],
+  "news": [
+    {
+      "id": "palmer-pfa",
+      "headline": "Palmer wins the PFA young player award",
+      "summary": "Chelsea’s midfielder finished his debut league campaign at Stamford Bridge with 22 goals and 11 assists.",
+      "category": "Performance",
+      "publisher": "Chelsea FC",
+      "date": "2024-08-20",
+      "url": "https://www.chelseafc.com/en/news/article/cole-palmer-named-2023-24-pfa-young-player-of-the-year",
+      "teams": [
+        "Chelsea"
+      ],
+      "players": [
+        "cole-palmer"
+      ],
+      "image": "/media/palmer.jpg",
+      "status": "Confirmed",
+      "datePrecision": "day"
+    },
+    {
+      "id": "haaland-golden-boot",
+      "headline": "Haaland retains the Golden Boot",
+      "summary": "Manchester City’s striker finished five goals ahead of Cole Palmer to claim the league scoring award for a second season running.",
+      "category": "Performance",
+      "publisher": "Premier League",
+      "date": "2024-05-19",
+      "url": "https://www.premierleague.com/en/news/4021187",
+      "teams": [
+        "Manchester City"
+      ],
+      "players": [
+        "erling-haaland"
+      ],
+      "image": "/media/haaland.jpg",
+      "status": "Confirmed",
+      "datePrecision": "day"
+    },
+    {
+      "id": "palmer-transfer",
+      "headline": "Chelsea complete Palmer signing",
+      "summary": "Manchester City academy graduate Cole Palmer joined Chelsea on deadline day. The club announced a seven-year contract with an option for a further year.",
+      "category": "Transfer",
+      "publisher": "Chelsea FC",
+      "date": "2023-09-01",
+      "url": "https://www.chelseafc.com/en/news/article/cole-palmer-signs-for-chelsea",
+      "teams": [
+        "Chelsea",
+        "Manchester City"
+      ],
+      "players": [
+        "cole-palmer"
+      ],
+      "image": "/media/palmer.jpg",
+      "status": "Confirmed",
+      "datePrecision": "day"
+    },
+    {
+      "id": "saka-debut",
+      "headline": "Saka makes Premier League debut",
+      "summary": "Arsenal introduced the academy winger against Fulham on New Year’s Day, making him the first player born in 2001 to appear in the competition.",
+      "category": "Player news",
+      "publisher": "Premier League",
+      "date": "2019-01-03",
+      "url": "https://www.premierleague.com/en/news/964882",
+      "teams": [
+        "Arsenal"
+      ],
+      "players": [
+        "bukayo-saka"
+      ],
+      "image": "/media/saka.jpg",
+      "status": "Confirmed",
+      "datePrecision": "day"
+    }
+  ],
+  "transfers": [
+    {
+      "id": "cole-palmer-chelsea-2023",
+      "player": "Cole Palmer",
+      "playerId": "cole-palmer",
+      "from": "Manchester City",
+      "to": "Chelsea",
+      "date": "2023-09-01",
+      "type": "Permanent",
+      "status": "Confirmed",
+      "publisher": "Chelsea FC",
+      "source": "https://www.chelseafc.com/en/news/article/cole-palmer-signs-for-chelsea"
+    }
+  ],
+  "socials": [
+    {
+      "entity": "Arsenal",
+      "entityType": "team",
+      "platform": "Website",
+      "url": "https://www.arsenal.com",
+      "verified": true,
+      "source": "https://www.arsenal.com",
+      "lastChecked": "2026-12-04"
+    },
+    {
+      "entity": "Arsenal",
+      "entityType": "team",
+      "platform": "Instagram",
+      "url": "https://www.instagram.com/arsenal/",
+      "verified": true,
+      "source": "https://www.arsenal.com",
+      "lastChecked": "2026-12-04"
+    },
+    {
+      "entity": "Arsenal",
+      "entityType": "team",
+      "platform": "X",
+      "url": "https://x.com/Arsenal",
+      "verified": true,
+      "source": "https://www.arsenal.com",
+      "lastChecked": "2026-12-04"
+    },
+    {
+      "entity": "Arsenal",
+      "entityType": "team",
+      "platform": "Facebook",
+      "url": "https://www.facebook.com/Arsenal/",
+      "verified": true,
+      "source": "https://www.arsenal.com",
+      "lastChecked": "2026-12-04"
+    },
+    {
+      "entity": "Arsenal",
+      "entityType": "team",
+      "platform": "YouTube",
+      "url": "https://www.youtube.com/arsenal",
+      "verified": true,
+      "source": "https://www.arsenal.com",
+      "lastChecked": "2026-12-04"
+    },
+    {
+      "entity": "Arsenal",
+      "entityType": "team",
+      "platform": "TikTok",
+      "url": "https://www.tiktok.com/@arsenal",
+      "verified": true,
+      "source": "https://www.arsenal.com",
+      "lastChecked": "2026-12-04"
+    },
+    {
+      "entity": "Manchester City",
+      "entityType": "team",
+      "platform": "Website",
+      "url": "https://www.mancity.com",
+      "verified": true,
+      "source": "https://www.mancity.com",
+      "lastChecked": "2026-12-04"
+    },
+    {
+      "entity": "Manchester City",
+      "entityType": "team",
+      "platform": "Instagram",
+      "url": "https://www.instagram.com/mancity/",
+      "verified": true,
+      "source": "https://www.mancity.com",
+      "lastChecked": "2026-12-04"
+    },
+    {
+      "entity": "Manchester City",
+      "entityType": "team",
+      "platform": "X",
+      "url": "https://twitter.com/ManCity",
+      "verified": true,
+      "source": "https://www.mancity.com",
+      "lastChecked": "2026-12-04"
+    },
+    {
+      "entity": "Manchester City",
+      "entityType": "team",
+      "platform": "Facebook",
+      "url": "https://www.facebook.com/mancity/",
+      "verified": true,
+      "source": "https://www.mancity.com",
+      "lastChecked": "2026-12-04"
+    },
+    {
+      "entity": "Manchester City",
+      "entityType": "team",
+      "platform": "YouTube",
+      "url": "https://www.youtube.com/mancity",
+      "verified": true,
+      "source": "https://www.mancity.com",
+      "lastChecked": "2026-12-04"
+    },
+    {
+      "entity": "Manchester City",
+      "entityType": "team",
+      "platform": "TikTok",
+      "url": "https://www.tiktok.com/@mancity",
+      "verified": true,
+      "source": "https://www.mancity.com",
+      "lastChecked": "2026-12-04"
+    },
+    {
+      "entity": "Chelsea",
+      "entityType": "team",
+      "platform": "Website",
+      "url": "https://www.chelseafc.com/en",
+      "verified": true,
+      "source": "https://www.chelseafc.com/en",
+      "lastChecked": "2026-12-04"
+    }
+  ],
+  "credits": [
+    {
+      "asset": "/media/pitch.jpg",
+      "title": "Emirates Stadium - East stand Club Level.jpg",
+      "author": "Ed g2s",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Emirates_Stadium_-_East_stand_Club_Level.jpg",
+      "modifications": "Resized and JPEG-compressed for display."
+    },
+    {
+      "asset": "/media/stadium.jpg",
+      "title": "Arsenal v Fenerbahce.jpg",
+      "author": "Shever",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Arsenal_v_Fenerbahce.jpg",
+      "modifications": "Resized and JPEG-compressed for display."
+    },
+    {
+      "asset": "/media/haaland.jpg",
+      "title": "Erling Haaland 2023 (cropped).jpg",
+      "author": "Jacek.stanislawek",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Erling_Haaland_2023_(cropped).jpg",
+      "modifications": "Resized and JPEG-compressed for display."
+    },
+    {
+      "asset": "/media/saka.jpg",
+      "title": "RC Lens - Arsenal FC (03-10-2023) 16 (cropped).jpg",
+      "author": "Supporterhéninois",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:RC_Lens_-_Arsenal_FC_(03-10-2023)_16_(cropped).jpg",
+      "modifications": "Resized and JPEG-compressed for display."
+    },
+    {
+      "asset": "/media/palmer.jpg",
+      "title": "Cole Palmer 20042025 (1) (cropped).jpg",
+      "author": "Timmy96",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Cole_Palmer_20042025_(1)_(cropped).jpg",
+      "modifications": "Resized and JPEG-compressed for display."
+    }
+  ]
+}

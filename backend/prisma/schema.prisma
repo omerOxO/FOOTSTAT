@@ -1,0 +1,399 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String      @id @default(cuid())
+  email        String      @unique
+  passwordHash String
+  name         String?
+  theme        String      @default("dark")
+  notifications Boolean    @default(false)
+  createdAt    DateTime    @default(now()) @db.Timestamptz(3)
+  sessions     Session[]
+  favourites   Favourite[]
+}
+
+model Session {
+  tokenHash String   @id
+  userId    String
+  expiresAt DateTime @db.Timestamptz(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Favourite {
+  userId    String
+  kind      String
+  entityId  String
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@id([userId,kind,entityId])
+}
+
+model Country {
+  id           String        @id @default(cuid())
+  name         String        @unique
+  code         String?
+  competitions Competition[]
+  teams        Team[]
+}
+
+model Competition {
+  id        String   @id @default(cuid())
+  name      String
+  kind      String
+  countryId String?
+  logo      String?
+  country   Country? @relation(fields: [countryId],references:[id])
+  seasons   Season[]
+  aliases   CompetitionIdentity[]
+  @@index([name])
+}
+
+model CompetitionIdentity {
+  provider      String
+  externalId    String
+  competitionId String
+  competition   Competition @relation(fields:[competitionId],references:[id],onDelete:Cascade)
+  @@id([provider,externalId])
+  @@index([competitionId])
+}
+
+model Season {
+  id            String      @id @default(cuid())
+  competitionId String
+  year          Int
+  start         DateTime?   @db.Date
+  end           DateTime?   @db.Date
+  current       Boolean     @default(false)
+  coverage      Json?
+  syncedAt      DateTime?   @db.Timestamptz(3)
+  competition   Competition @relation(fields:[competitionId],references:[id])
+  fixtures      Fixture[]
+  standings     Standing[]
+  memberships   SquadMembership[]
+  playerStats   PlayerSeasonStat[]
+  teamStats     TeamSeasonStat[]
+  @@unique([competitionId,year])
+}
+
+model Stadium {
+  id         String    @id @default(cuid())
+  provider   String
+  externalId String
+  name       String
+  city       String?
+  teams      Team[]
+  fixtures   Fixture[]
+  @@unique([provider,externalId])
+}
+
+model Manager {
+  id         String @id @default(cuid())
+  name       String
+  provider   String
+  externalId String
+  teams      Team[]
+  @@unique([provider,externalId])
+}
+
+model Team {
+  id          String  @id @default(cuid())
+  name        String
+  national    Boolean?
+  countryId   String?
+  stadiumId   String?
+  managerId   String?
+  founded     Int?
+  logo        String?
+  country     Country? @relation(fields:[countryId],references:[id])
+  stadium     Stadium? @relation(fields:[stadiumId],references:[id])
+  manager     Manager? @relation(fields:[managerId],references:[id])
+  aliases     TeamIdentity[]
+  homeMatches Fixture[] @relation("home")
+  awayMatches Fixture[] @relation("away")
+  memberships SquadMembership[]
+  standings   Standing[]
+  stats       TeamSeasonStat[]
+  playerStats PlayerSeasonStat[]
+  incoming    Transfer[] @relation("incoming")
+  outgoing    Transfer[] @relation("outgoing")
+  news        ArticleTeam[]
+  socials     TeamSocial[]
+  @@index([name])
+}
+
+model TeamIdentity {
+  provider   String
+  externalId String
+  teamId     String
+  team       Team @relation(fields:[teamId],references:[id],onDelete:Cascade)
+  @@id([provider,externalId])
+  @@index([teamId])
+}
+
+model Player {
+  id          String @id @default(cuid())
+  name        String
+  nationality String?
+  birthDate   DateTime? @db.Date
+  height      String?
+  photo       String?
+  aliases     PlayerIdentity[]
+  memberships SquadMembership[]
+  stats       PlayerSeasonStat[]
+  availability Availability[]
+  transfers   Transfer[]
+  socials     PlayerSocial[]
+  appearances Appearance[]
+  news        ArticlePlayer[]
+  @@index([name])
+}
+
+model PlayerIdentity {
+  provider   String
+  externalId String
+  playerId   String
+  player     Player @relation(fields:[playerId],references:[id],onDelete:Cascade)
+  @@id([provider,externalId])
+  @@index([playerId])
+}
+
+model SquadMembership {
+  playerId String
+  teamId   String
+  seasonId String
+  number   Int?
+  position String?
+  player   Player @relation(fields:[playerId], references:[id])
+  team     Team @relation(fields:[teamId], references:[id])
+  season   Season @relation(fields:[seasonId], references:[id])
+  @@id([playerId,teamId,seasonId])
+  @@index([teamId,seasonId])
+}
+
+model Fixture {
+  id         String @id @default(cuid())
+  provider   String
+  externalId String
+  seasonId   String
+  homeId     String
+  awayId     String
+  date       DateTime @db.Timestamptz(3)
+  round      String
+  status     String
+  statusCode String
+  minute     Int?
+  hg         Int?
+  ag         Int?
+  stadiumId  String?
+  syncedAt   DateTime @db.Timestamptz(3)
+  season     Season @relation(fields:[seasonId], references:[id])
+  home       Team @relation("home",fields:[homeId],references:[id])
+  away       Team @relation("away",fields:[awayId],references:[id])
+  stadium    Stadium? @relation(fields:[stadiumId],references:[id])
+  events     MatchEvent[]
+  lineups    MatchLineup[]
+  appearances Appearance[]
+  predictions Prediction[]
+  @@unique([provider,externalId])
+  @@index([seasonId,date])
+  @@index([status,date])
+  @@index([homeId,date])
+  @@index([awayId,date])
+}
+
+model MatchEvent {
+  fixtureId String
+  ordinal   Int
+  minute    Int?
+  type      String
+  detail    Json
+  fixture   Fixture @relation(fields:[fixtureId],references:[id],onDelete:Cascade)
+  @@id([fixtureId,ordinal])
+}
+
+model MatchLineup {
+  fixtureId String
+  side      String
+  formation String?
+  selection Json
+  fixture   Fixture @relation(fields:[fixtureId],references:[id],onDelete:Cascade)
+  @@id([fixtureId,side])
+}
+
+model Appearance {
+  fixtureId String
+  playerId  String
+  metrics   Json
+  fixture   Fixture @relation(fields:[fixtureId],references:[id],onDelete:Cascade)
+  player    Player @relation(fields:[playerId],references:[id])
+  @@id([fixtureId,playerId])
+}
+
+model Standing {
+  seasonId String
+  teamId   String
+  group    String
+  scope    String
+  position Int?
+  points   Int
+  record   Json
+  season   Season @relation(fields:[seasonId],references:[id])
+  team     Team @relation(fields:[teamId],references:[id])
+  @@id([seasonId,teamId,group,scope])
+  @@index([seasonId,scope,position])
+}
+
+model PlayerSeasonStat {
+  playerId String
+  teamId   String
+  seasonId String
+  metrics  Json
+  player   Player @relation(fields:[playerId],references:[id])
+  team     Team @relation(fields:[teamId],references:[id])
+  season   Season @relation(fields:[seasonId],references:[id])
+  @@id([playerId,teamId,seasonId])
+}
+
+model TeamSeasonStat {
+  teamId   String
+  seasonId String
+  metrics  Json
+  team     Team @relation(fields:[teamId],references:[id])
+  season   Season @relation(fields:[seasonId],references:[id])
+  @@id([teamId,seasonId])
+}
+
+model Availability {
+  id          String @id @default(cuid())
+  playerId    String
+  kind        String
+  description String
+  status      String
+  source      String
+  publishedAt DateTime @db.Timestamptz(3)
+  reportedReturn DateTime? @db.Date
+  player      Player @relation(fields:[playerId],references:[id])
+  @@index([playerId,publishedAt])
+}
+
+model Transfer {
+  id        String @id @default(cuid())
+  playerId  String
+  fromId    String?
+  toId      String?
+  date      DateTime @db.Date
+  kind      String
+  status    String
+  source    String
+  player    Player @relation(fields:[playerId],references:[id])
+  from      Team? @relation("outgoing",fields:[fromId],references:[id])
+  to        Team? @relation("incoming",fields:[toId],references:[id])
+  @@index([playerId,date])
+}
+
+model NewsSource {
+  id       String @id @default(cuid())
+  name     String
+  url      String @unique
+  articles Article[]
+}
+
+model Article {
+  id          String @id @default(cuid())
+  url         String @unique
+  title       String
+  summary     String?
+  category    String
+  status      String
+  sourceId    String
+  publishedAt DateTime @db.Timestamptz(3)
+  source      NewsSource @relation(fields:[sourceId],references:[id])
+  teams       ArticleTeam[]
+  players     ArticlePlayer[]
+  @@index([category,publishedAt])
+}
+
+model ArticleTeam {
+  articleId String
+  teamId    String
+  article   Article @relation(fields:[articleId],references:[id],onDelete:Cascade)
+  team      Team @relation(fields:[teamId],references:[id])
+  @@id([articleId,teamId])
+}
+
+model ArticlePlayer {
+  articleId String
+  playerId  String
+  article   Article @relation(fields:[articleId],references:[id],onDelete:Cascade)
+  player    Player @relation(fields:[playerId],references:[id])
+  @@id([articleId,playerId])
+}
+
+model TeamSocial {
+  teamId     String
+  platform   String
+  url        String
+  verified   Boolean @default(false)
+  source     String?
+  checkedAt  DateTime? @db.Timestamptz(3)
+  team       Team @relation(fields:[teamId],references:[id])
+  @@id([teamId,platform])
+}
+
+model PlayerSocial {
+  playerId   String
+  platform   String
+  url        String
+  verified   Boolean @default(false)
+  source     String?
+  checkedAt  DateTime? @db.Timestamptz(3)
+  player     Player @relation(fields:[playerId],references:[id])
+  @@id([playerId,platform])
+}
+
+model ModelVersion {
+  id          String @id
+  trainedAt   DateTime @db.Timestamptz(3)
+  dataCutoff  DateTime @db.Timestamptz(3)
+  evaluation  Json
+  predictions Prediction[]
+}
+
+model Prediction {
+  id          String @id @default(cuid())
+  fixtureId   String
+  versionId   String
+  generatedAt DateTime @db.Timestamptz(3)
+  output      Json
+  model       ModelVersion @relation(fields:[versionId],references:[id])
+  fixture     Fixture @relation(fields:[fixtureId],references:[id])
+  @@unique([fixtureId,versionId,generatedAt])
+}
+
+model ProviderCache {
+  key       String @id
+  payload   Json
+  fetchedAt DateTime @db.Timestamptz(3)
+}
+
+model ProviderQuota {
+  day   String @id
+  count Int
+}
+
+model SyncState {
+  key       String @id
+  lastOk    DateTime? @db.Timestamptz(3)
+  lastError String?
+  leaseUntil DateTime? @db.Timestamptz(3)
+  leaseToken String?
+}
