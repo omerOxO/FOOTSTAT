@@ -1,7 +1,7 @@
 {
   "openapi": "3.0.3",
   "info": {
-    "title": "Football IQ",
+    "title": "FOOTSTAT",
     "version": "1.0.0"
   },
   "servers": [
@@ -1153,6 +1153,63 @@
         "security": [
           {
             "session": []
+          }
+        ]
+      }
+    },
+    "/scoreboard": {
+      "get": {
+        "summary": "Current match groups with provider refresh times",
+        "responses": {
+          "200": {
+            "description": "Current match groups with provider refresh times"
+          }
+        }
+      }
+    },
+    "/player-watch": {
+      "get": {
+        "summary": "Current structured player availability reports",
+        "responses": {
+          "200": {
+            "description": "Current structured player availability reports"
+          }
+        }
+      }
+    },
+    "/media-map": {
+      "get": {
+        "summary": "Provider image URLs by entity name",
+        "responses": {
+          "200": {
+            "description": "Provider image URLs by entity name"
+          }
+        }
+      }
+    },
+    "/media": {
+      "get": {
+        "summary": "Fetch and cache an approved provider image",
+        "responses": {
+          "200": {
+            "description": "Fetch and cache an approved provider image"
+          },
+          "400": {
+            "description": "Unsupported image URL"
+          },
+          "503": {
+            "description": "Image unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "src",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            }
           }
         ]
       }

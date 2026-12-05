@@ -1,3 +1,4 @@
+import {ProviderImage} from "./provider-image";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -33,7 +34,7 @@ import {
 export function PlayerCard({ p }: { p: any }) {
   return (
     <Link to={href("players", p.id)} className="playercard">
-      {p.photo && <img loading="lazy" alt={p.name} src={p.photo} />}
+      <ProviderImage name={p.name} src={p.photo}/>
       <div className="cardedges" />
       <div className="cardtop">
         <span>FS</span>
@@ -214,9 +215,9 @@ export default function Home() {
           {news.slice(0, 3).map((n: any) => (
             <a
               className="newscard"
-              href={n.url}
+              href={"/news/"+encodeURIComponent(n.id)}
               key={n.id}
-              target="_blank"
+
               rel="noreferrer"
             >
               <small>

@@ -1,3 +1,4 @@
+import {PlayerNews} from "./live-features";
 import "@fontsource/inter/latin-400.css";
 import "@fontsource/inter/latin-600.css";
 import "@fontsource/barlow-condensed/latin-700.css";
@@ -11,6 +12,7 @@ import {
   useLocation,
 } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {Article,Entry} from "./internal-pages";
 import LiveDesk from "./live-desk";
 import Layout from "./layout";
 import Home from "./home";
@@ -30,7 +32,7 @@ function App() {
     <Suspense fallback={<div className="skeleton" />}>
       <Routes>
         <Route element={<Layout />}>
-          <Route index element={<LiveDesk />} /><Route path="archive" element={<Home/>}/>
+          <Route index element={<Entry live={<LiveDesk/>} replay={<Home/>}/>} /><Route path="archive" element={<Entry live={<LiveDesk/>} replay={<Home/>}/>}/><Route path="news/:id" element={<Article/>}/>
           {["competitions", "teams", "national", "players"].map((p) => (
             <Route key={p} path={p} element={<Directory key={p} />} />
           ))}
@@ -44,7 +46,7 @@ function App() {
           {["results", "live", "fixtures"].map((p) => (
             <Route key={p} path={p} element={<Fixtures key={p} />} />
           ))}
-          <Route path="players/:id" element={<Player />} />
+          <Route path="players/:id/news" element={<PlayerNews/>}/><Route path="players/:id" element={<Player />} />
           <Route path="matches/:id" element={<Match key={loc.pathname} />} />
           <Route path="predictions" element={<Predictions />} />
           <Route path="analytics" element={<Analytics />} />

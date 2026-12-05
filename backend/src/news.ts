@@ -1,3 +1,5 @@
+import {categoryFor,verificationFor,publishable} from "./news-policy";
+import {classifyNews} from "./classify-news";
 import { XMLParser } from "fast-xml-parser";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
@@ -11,6 +13,7 @@ type Story = {
   publisher: string;
   url: string;
   summary: string;
+  status:string; fetchedAt:string; reliability:string;
   teams: string[];
   players: string[];
 };
@@ -48,7 +51,7 @@ export function startNews() {
       const stories: Story[] = [];
       for (const i of [channel.item].flat().slice(0, 100)) {
         if (
-          !i.title ||
+          !i.title || !publishable(plain(i.title)) ||
           !i.link ||
           !i.pubDate ||
           !/^https?:\/\//i.test(i.link) ||
@@ -57,10 +60,10 @@ export function startNews() {
           continue;
         stories.push({
           id: createHash("sha256").update(i.link).digest("hex").slice(0, 24),
-          headline: plain(i.title),
+          status:verificationFor(plain(i.title)),fetchedAt:new Date().toISOString(),reliability:"Publisher feed",headline: plain(i.title),
           url: String(i.link),
           summary: plain(i.description).slice(0, 800),
-          category: plain([i.category].flat()[0]) || "News",
+          category: categoryFor(plain(i.title)),
           date: new Date(i.pubDate).toISOString(),
           publisher,
           teams: [],
@@ -68,7 +71,8 @@ export function startNews() {
         });
       }
       if (!stories.length) throw Error("No dated articles");
-      const next = { retrievedAt: new Date().toISOString(), stories };
+      await classifyNews(stories,feed.stories).catch(err=>console.warn("[news]",err.message));
+      const unique=[...new Map(stories.map(s=>[s.headline.toLowerCase().replace(/[^\p{L}\p{N}]+/gu," "),s])).values()];const next={retrievedAt:new Date().toISOString(),stories:unique};
       fs.mkdirSync(path.dirname(cache), { recursive: true });
       fs.writeFileSync(cache + ".tmp", JSON.stringify(next));
       fs.renameSync(cache + ".tmp", cache);
@@ -78,7 +82,7 @@ export function startNews() {
     }
   };
   void sync();
-  const timer = setInterval(sync, 30 * 60000);
+  const timer = setInterval(sync, 10 * 60000);
   timer.unref();
   return () => clearInterval(timer);
 }

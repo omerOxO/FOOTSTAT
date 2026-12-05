@@ -31,7 +31,7 @@ export function scoreboard() {
           };
         };
       return {
-        id: e.id,
+        id: e.id,code:league,season:String(e.season?.year||data.season?.year||""),minute:c.status.type.state==="in"?parseInt(c.status.displayClock)||null:null,venue:c.venue?.fullName,leagueLogo:data.leagues[0].logos?.[0]?.href,
         date: e.date,
         league: data.leagues[0].name,
         home: side("home"),

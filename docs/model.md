@@ -1,27 +1,24 @@
-# Football IQ model evaluation
+# Current-provider model evaluation
 
-A shared 12-unit GRU processes two sequences of 60 prior covered domestic league matches. Seven features encode goals for and against, home advantage, opponent Elo, rest days, and indicators for available opponent and rest history. The network combines those sequences with relative rating and both teams’ rest intervals. The outcome head produces three probabilities. Two positive goal means feed independent Poisson scoreline distributions.
+Source: ESPN. 12,174 completed fixtures, through 2026-12-03T20:00Z. PostgreSQL stores the local live history. Inference reads only completed rows dated before kickoff day.
 
-All fixtures on a date receive their features before the training pipeline applies that date’s results. Training-only scalers, chronological validation, early stopping and a validation-fitted temperature protect the held-out test interval.
+| Window | Validation log loss | Test fixtures | Test accuracy | Test log loss | Draw recall |
+|---:|---:|---:|---:|---:|---:|
+| 20 | 0.9937 | 1621 | 50.71% | 1.0054 | 9.23% |
+| 25 | 0.9998 | 1560 | 51.54% | 1.0079 | 10.37% |
+| 30 | 0.9976 | 1506 | 52.19% | 0.9994 | 2.47% |
 
-| Split | Dates | Fixtures |
-| --- | --- | ---: |
-| Train | December 2019–June 2023 | 4,458 |
-| Validation | August 2023–June 2024 | 1,491 |
-| Test | August 2024–May 2025 | 1,479 |
+30 remains the requested operating default. Twenty had the lowest validation loss. Eligibility varies by window, so the rows are not a paired comparison. Draw recall remains weak.
 
-Of 12,513 domestic results, 5,085 lacked 60 prior covered matches for both sides. Seven additional test fixtures fail the 120-day freshness check for publication. The export contains 1,472 pre-match forecasts. Historical inputs exclude cups, injuries, lineups and shot-level xG. Dates, score data and venue side support the trained feature set.
+| 30-match model | Accuracy | Log loss | Brier | Macro F1 |
+|---|---:|---:|---:|---:|
+| GRU | 52.19% | 0.9994 | 0.5953 | 0.3968 |
+| Logistic regression | 51.73% | 0.9945 | 0.5921 | 0.3999 |
+| Random forest | 51.93% | 1.0023 | 0.5976 | 0.3861 |
+| XGBoost | 49.07% | 1.0490 | 0.6268 | 0.4262 |
 
-## Results
+Earlier expanding-window GRU holdout log loss: 1.0010. Detailed split dates, calibration bins, per-class recall, precision and confusion matrices are in ml-service/evaluation.json.
 
-| Model | Held-out log loss |
-| --- | ---: |
-| GRU | 0.98783 |
-| Logistic regression | 0.98810 |
-| Random forest | 0.99754 |
+The model uses draw-weighted outcome loss, a Poisson goal head, training-only scaling and validation temperature calibration. Home/away history, relative Elo, rest and head-to-head context are available. Detailed event metrics have missingness indicators. The present training source supplied score histories. Historical player-status snapshots and reliable red-card histories were unavailable. The in-play adjustment prices remaining goals using the score and regulation minute. Confidence is the largest calibrated class probability.
 
-The GRU had the lowest validation log loss. On the test interval it achieved **52.33% accuracy**, macro precision 0.432, macro recall 0.456, macro F1 0.393, Brier score 0.590 and expected calibration error 0.020. The model correctly selected a draw as its top outcome in only **1 of 374 actual draws**. The held-out advantage over logistic regression was small.
-
-Mean absolute goal errors were 0.944 for home teams and 0.872 for away teams. Displayed confidence is the largest calibrated outcome probability. Explanations measure how the leading outcome probability changes when a feature group is reset to its training mean. Explanations describe model sensitivity.
-
-The [machine-readable evaluation](../ml-service/evaluation.json) includes the confusion matrices, calibration bins and comparisons. [Training](../ml-service/train.py) saves scalers, calibration cutoff, temperature and version in the checkpoint. The [inference service](../ml-service/app.py) rejects untrusted requests, future history and duplicates, and returns coverage and freshness with each forecast.
+The local history worker checks for retraining after a successful refresh and then weekly. It requires 100 fresh eligible fixtures beyond both calibration cutoffs and the last promotion evaluation. It compares calibrated log loss on identical fixtures, atomically replaces the active checkpoint on improvement, and records the evaluation cutoff even if it retains the incumbent. FastAPI reloads changed checkpoints. The Compose deployment requires a separately scheduled history/training worker and persistent checkpoint storage to run this workflow.

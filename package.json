@@ -10,7 +10,8 @@
     "db:generate": "prisma generate --schema backend/prisma/schema.prisma",
     "db:migrate": "prisma migrate deploy --schema backend/prisma/schema.prisma",
     "test:postgres": "tsx tests/postgres.ts",
-    "db:seed": "tsx backend/src/seed.ts"
+    "db:seed": "tsx backend/src/seed.ts",
+    "prebuild": "node scripts/check-links.mjs"
   },
   "dependencies": {
     "@fontsource/barlow-condensed": "^5.3.0",
@@ -23,6 +24,7 @@
     "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^4.7.0",
     "autoprefixer": "^10.4.21",
+    "bullmq": "^6.7.12",
     "dotenv": "^17.2.0",
     "express": "^5.1.0",
     "express-rate-limit": "^8.1.0",

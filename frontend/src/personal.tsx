@@ -28,7 +28,7 @@ export function Favourites() {
         <>
           <Section title="Your news" />
           {stories.map((n: any) => (
-            <a className="newscard" href={n.url} key={n.id}>
+            <a className="newscard" href={"/news/"+encodeURIComponent(n.id)} key={n.id}>
               <small>
                 {n.publisher} · {date(n.date)}
               </small>

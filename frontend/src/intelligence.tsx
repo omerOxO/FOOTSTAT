@@ -1,3 +1,4 @@
+import {PlayerWatch} from "./live-features";
 import { useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import {
@@ -34,7 +35,7 @@ export function Forecast({ id }: { id: string }) {
     );
   return (
     <div className="panel forecast">
-      <div className="eyebrow">
+      <small>Analytical estimate, not a guaranteed result.</small><div className="eyebrow">
         <BrainCircuit size={15} /> Model forecast
       </div>
       <div className="statgrid">
@@ -106,7 +107,7 @@ export function Match() {
         {m.score?.p && <p>Penalties · {m.score.p.join(" – ")}</p>}
       </div>
       <div className="tabs">
-        {["Overview", "Prediction", "Timeline", "Lineups", "Statistics"].map(
+        {["Overview", "Prediction", "Timeline", "Lineups", "Statistics","Team news"].map(
           (x) => (
             <button
               className={tab === x ? "on" : ""}
@@ -126,7 +127,7 @@ export function Match() {
             <>
               <Section title="Related reports" />
               {q.data.news.map((n: any) => (
-                <a className="newscard" key={n.id} href={n.url}>
+                <a className="newscard" key={n.id} href={"/news/"+encodeURIComponent(n.id)}>
                   <small>
                     {n.publisher} · {date(n.date, true)}
                   </small>
@@ -137,7 +138,7 @@ export function Match() {
           )}
         </>
       )}
-      {tab === "Prediction" && <Forecast id={id} />}{" "}
+      {tab==="Team news"&&<><PlayerWatch teams={[m.home,m.away]}/>{q.data.news?.map((n:any)=><Link className="newscard" key={n.id} to={href("news",n.id)}>{n.headline}</Link>)}</>}{tab === "Prediction" && <Forecast id={id} />}{" "}
       {tab === "Timeline" &&
         (detail?.events?.length ? (
           <div className="panel">
@@ -252,7 +253,7 @@ export function Player() {
           </div>
         ))}
       </div>
-      <Section title="Career history" />
+      <Link className="secondary" to={href("players",p.id)+"/news"}>News &amp; controversies</Link><Section title="Availability"/><div className="panel"><strong>{p.availability?.status||"Unknown"}</strong><p>{p.availability?.reason||"No current verified availability report."}</p>{p.availability?.source&&<small>{p.availability.source} � {p.availability.verification} � Updated {date(p.availability.fetchedAt,true)}</small>}{p.availability?.reportedReturn&&<p>Return date (reported estimate) � {date(p.availability.reportedReturn)}</p>}{p.availability?.fixtureDate&&<p>Affected fixture � {date(p.availability.fixtureDate,true)}</p>}</div>{p.statusHistory?.map((e:any,i:number)=><p key={i}>{e.source} · {e.verification} · {date(e.fetchedAt,true)} · {e.status} · {e.reason}</p>)}<Section title="Career history" />
       {p.career?.length ? (
         <div className="panel">
           {p.career.map((x: any, i: number) => (
@@ -270,7 +271,7 @@ export function Player() {
         <>
           <Section title="Related reports" />
           {p.news.map((n: any) => (
-            <a className="newscard" href={n.url} key={n.id}>
+            <a className="newscard" href={"/news/"+encodeURIComponent(n.id)} key={n.id}>
               <small>
                 {n.publisher} · {date(n.date, true)}
               </small>
@@ -281,9 +282,7 @@ export function Player() {
       )}
       {p.source && (
         <p>
-          <a href={p.source} target="_blank" rel="noreferrer">
-            View player source ↗
-          </a>
+          <span>Source · {new URL(p.source).hostname}</span>
         </p>
       )}
     </>
@@ -313,10 +312,7 @@ export function Predictions() {
             </select>
           </label>
           <Forecast id={m.id} />
-          <p>
-            Held-out accuracy was 52.33% across 1,479 fixtures. Draws were the
-            weakest outcome.
-          </p>
+          <p>Analytical estimate, not a guaranteed result.</p>
           <p>
             <Link to={href("matches", m.id)}>Open match centre</Link>
           </p>

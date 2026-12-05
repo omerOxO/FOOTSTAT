@@ -24,7 +24,7 @@ class Engine:
         if day <= self.ck["calibrationThrough"]:
             return dict(**base, available=False, reason="Fixture precedes the model calibration cutoff.")
         if min(coverage.values()) < WINDOW:
-            return dict(**base, available=False, reason="Both clubs need 60 prior covered league matches.")
+            return dict(**base, available=False, reason="Both clubs need the configured window of prior covered matches.")
         if any((date.fromisoformat(day) - date.fromisoformat(history.latest[t])).days > 120 for t in (home, away)):
             return dict(**base, available=False, reason="A club's latest covered match is over 120 days old.")
         raw, context = history.features(home, away, day)
@@ -36,7 +36,7 @@ class Engine:
         seqs[2, :, :, 3] = 0
         contexts[2, 0] = 0
         seqs[3, :, :, 4] = 0
-        contexts[3, 1:] = 0
+        contexts[3, 1:3] = 0
         logits, rates = self.net(seqs, contexts)
         p = (logits / self.ck["temperature"]).softmax(-1).numpy()
         winner = int(p[0].argmax())

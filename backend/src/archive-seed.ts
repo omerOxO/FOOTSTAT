@@ -118,7 +118,7 @@ export async function seedEditorial(db: PrismaClient) {
         });
       }
       const evalReport = JSON.parse(
-          fs.readFileSync("ml-service/evaluation.json", "utf8"),
+          fs.readFileSync("ml-service/replay-evaluation.json", "utf8"),
         ),
         versionId = evalReport.version;
       const model = {

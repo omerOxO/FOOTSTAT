@@ -1,15 +1,16 @@
+import {ProviderImage} from "./provider-image";
 import { Link } from "react-router-dom";
 import {
   Star,
   CalendarDays,
   Clock3,
   Shield,
-  Activity,
-  Trophy,
+
+
   ChevronRight,
   AlertCircle,
 } from "lucide-react";
-import { short, href, date, time, type Game } from "./services";
+import { short, href, date, time,useApi, type Game } from "./services";
 import { useStore } from "./state";
 import { Slot } from "@radix-ui/react-slot";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
@@ -35,51 +36,8 @@ export function Save({ kind, id }: { kind: string; id: string }) {
     </button>
   );
 }
-const tones = [
-  ["Arsenal", "#ed3247"],
-  ["Liverpool", "#bd2549"],
-  ["Chelsea", "#3878d6"],
-  ["Newcastle", "#737f8e"],
-  ["West Ham", "#a84068"],
-  ["Manchester United", "#e74b42"],
-  ["Tottenham", "#62759b"],
-  ["Crystal Palace", "#506cc7"],
-  ["Manchester City", "#71b4d7"],
-  ["Barcelona", "#a33b71"],
-  ["Madrid", "#947640"],
-  ["Bayern", "#c74045"],
-];
-export function Crest({ name, logo }: { name: string; logo?: string }) {
-  if (logo)
-    return <img className="clublogo" alt="" loading="lazy" src={logo} />;
-  const tone =
-    tones.find(([s]) => name.includes(s))?.[1] ||
-    ["#597e9e", "#4d9c84", "#8d66a5"][name.length % 3];
-  const ab = short(name)
-    .split(" ")
-    .map((s) => s[0])
-    .join("")
-    .slice(0, 3);
-  return (
-    <span className="crest" aria-hidden style={{ backgroundColor: tone }}>
-      {ab.length === 1 ? short(name).slice(0, 3).toUpperCase() : ab}
-    </span>
-  );
-}
-const leagueStyles: Record<string, ReactNode> = {
-  "Premier League": <Trophy />,
-  "La Liga": <span>LL</span>,
-  Bundesliga: <Activity />,
-  "Serie A": <span>A</span>,
-  "Ligue 1": <span>L1</span>,
-};
-export function LeagueMark({ name }: { name: string }) {
-  return (
-    <span className={"league-mark l" + Object.keys(leagueStyles).indexOf(name)}>
-      {leagueStyles[name] || <Trophy />}
-    </span>
-  );
-}
+export function Crest({name,logo}:{name:string,logo?:string}){const q=useApi("media-map");return <ProviderImage className="clublogo" src={logo||q.data?.[name]} name={name}/>}
+export function LeagueMark({name}:{name:string}){const q=useApi("media-map");return <ProviderImage className="league-mark" src={q.data?.[name]} name={name}/>}
 export function Header({
   kicker,
   title,

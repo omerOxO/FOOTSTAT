@@ -17,7 +17,7 @@ class PredictionTests(unittest.TestCase):
         self.assertEqual(history.records["A"][0][0], 5)
         self.assertEqual(history.records["B"][-1][1], 64)
 
-    @patch.dict(os.environ, {"ML_SERVICE_KEY": "local-test"})
+    @patch.dict(os.environ, {"ML_SERVICE_KEY": "local-test","APP_MODE":"replay"})
     def test_service_and_reproducibility(self):
         exports = json.loads((DATA / "predictions.json").read_text("utf8"))
         rows = json.loads((DATA / "matches.json").read_text("utf8"))

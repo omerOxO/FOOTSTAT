@@ -19,7 +19,7 @@ export function useApi<T = any>(path: string) {
     queryFn: () => api<T>(path),
     staleTime: 30000,
     refetchInterval:
-      path === "overview" || path.startsWith("matches") ? 60000 : false,
+      path === "overview" || (path.startsWith("matches")||path.startsWith("predictions")) ? 20000 : (path.startsWith("players")||path==="player-watch")?120000:path.startsWith("news")?300000:false,
     retry: 1,
   });
 }

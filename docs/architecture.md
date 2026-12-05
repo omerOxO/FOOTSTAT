@@ -11,9 +11,9 @@
 
 ## Request and refresh flow
 
-Express serves the frontend and API from one origin. The browser uses only application endpoints for data and navigates directly to publishers when reading an article. Archive mode reads pinned files once per process. The provider job refreshes the configured leagues on a quota-aware schedule. SSE clients receive a sync timestamp and invalidate relevant TanStack Query requests. A polling fallback refreshes match views. When upstream collection fails, the last good snapshot retains its original timestamp.
+Express serves the frontend and API from one origin. The browser uses only application endpoints for data and opens articles under the internal /news route with plain-text attribution. Archive mode reads pinned files once per process. The provider job refreshes the configured leagues on a quota-aware schedule. SSE clients receive a sync timestamp and invalidate relevant TanStack Query requests. A polling fallback refreshes match views. When upstream collection fails, the last good snapshot retains its original timestamp.
 
-Live source payloads pass through the adapter in `backend/src/provider.ts`. Calls to the same resource share an in-flight request. PostgreSQL maintains daily budget counters and an ingestion lease. Transactions commit each league's fixture revision. Profile details use separate read-through caches. News RSS runs on a 30-minute interval and atomically replaces a local fallback cache.
+Live source payloads pass through the adapter in `backend/src/provider.ts`. Calls to the same resource share an in-flight request. PostgreSQL maintains daily budget counters and an ingestion lease. Transactions commit each league's fixture revision. Profile details use separate read-through caches. News RSS runs on a 10-minute interval and atomically replaces a local fallback cache.
 
 ## Relational model
 

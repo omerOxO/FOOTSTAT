@@ -18,10 +18,14 @@ services:
       context: .
       dockerfile: ml-service/Dockerfile
     environment:
+      MODEL_MODE: current
+      DATA_DIR: /app/ml-service/current
+      SEQ_LEN: ${SEQ_LEN:-30}
       ML_SERVICE_KEY: ${ML_SERVICE_KEY:?Set ML_SERVICE_KEY in .env}
   web:
     build: .
     ports: ["127.0.0.1:4000:4000"]
+    volumes: [football-cache:/app/.football-iq]
     env_file: .env
     environment:
       HOST: 0.0.0.0
@@ -38,3 +42,4 @@ services:
         condition: service_started
 volumes:
   football-db:
+  football-cache:

@@ -67,6 +67,7 @@ export async function cachedUpdates(
           ...n,
           id,
           publisher: "API-Football",
+          status: "Confirmed", reliability: "Structured provider record", fetchedAt:row.fetchedAt.toISOString(),
           url: "https://www.api-football.com/",
           retrievedAt: row.fetchedAt.toISOString(),
           dateMeaning: kind === "injuries" ? "Fixture date" : "Transfer date",

@@ -1,21 +1,17 @@
+import {currentReports,licensedAvailability} from "./availability";
+import {results as storedResults,forecast} from "./live-model";
+import {marks,players as rosterPlayers,history as statusHistory} from "./rosters";
+import {espnDetail} from "./espn-detail";
 import { cachedUpdates } from "./updates";
 import { providerPlayer } from "./player-profile";
 import { liveSnapshot } from "./cache";
 import { currentNews } from "./news";
 import { Router } from "express";
 import type { PrismaClient } from "@prisma/client";
-import {
-  archiveMatches,
-  international,
-  cutoff,
-  season,
-  editorial,
-  table,
-  sameTeam,
-  predictions,
-  readData,
-  type Match,
-} from "./catalog";
+import {table,sameTeam,type Match} from "./domain";
+const replay=process.env.APP_MODE==="replay";
+const archive=replay?await import("./catalog"):null;
+const international=archive?.international||[],archiveMatches=archive?.archiveMatches||[],cutoff=archive?.cutoff||"",season=archive?.season||"",predictions=archive?.predictions||{};
 import {
   readProviderStandings,
   readProviderMatch,
@@ -32,24 +28,31 @@ const replayPrediction = (m: Match) => {
   return p && p.dataThrough < cutoff ? p : null;
 };
 const distinct = (items: string[]) => [...new Set(items)].sort();
-export function football(db?: PrismaClient) {
+export function football(db?: PrismaClient,scores:()=>{updated:unknown,matches:any[]}[]=()=>[]) {
   const r = Router();
-  const source = readData<any>("source", {});
-  const live = !!db && !!process.env.API_FOOTBALL_KEY;
+  const source=archive?.readData<any>("source",{})||{};
+ const editorial=archive?.editorial||{players:[],news:[],credits:[],socials:[],transfers:[]};
+ const live = !replay && !!db && !!process.env.API_FOOTBALL_KEY;
   r.use(async (_req, res, next) => {
     const snapshot = live ? await liveSnapshot(db!) : null;
-    res.locals.news = live
+    let historyUnavailable = false;
+    const feeds=replay||live?[]:scores();
+    res.locals.news = !replay
       ? currentNews().stories
       : editorial.news.filter((n) => n.date.slice(0, 10) <= cutoff);
-    res.locals.matches = snapshot ? snapshot.matches : archiveMatches;
+    res.locals.matches = snapshot ? snapshot.matches : replay?archiveMatches:feeds.flatMap(f=>f.matches.map(m=>({id:"espn-"+m.id,competition:m.league,season:m.season||"Current feed",code:m.code,minute:m.minute,venue:m.venue,leagueLogo:m.leagueLogo,date:m.date,round:m.detail,home:m.home.name,away:m.away.name,homeLogo:m.home.crest,awayLogo:m.away.crest,hg:m.home.score==null?null:Number(m.home.score),ag:m.away.score==null?null:Number(m.away.score),status:({pre:"upcoming",post:"finished",in:"live"} as Record<string,string>)[m.status]||"other",syncedAt:f.updated})));
+    if(!live&&!replay&&db){const current=res.locals.matches,ids=new Set(current.map((m:any)=>m.id));res.locals.matches=[...current,...(await storedResults(db).catch(() => { historyUnavailable = true; return []; })).filter(m=>!ids.has(m.id)).reverse()]}
+    if(!replay){const briefs=(res.locals.matches as any[]).filter(m=>m.status==="finished"&&m.hg!=null&&m.ag!=null).slice(0,100).map(m=>({id:"result-"+m.id,headline:m.home+" "+m.hg+"–"+m.ag+" "+m.away,summary:"Full-time result in "+m.competition+".",category:"Performance",status:"Confirmed",date:m.date,dateMeaning:"Match date",fetchedAt:m.syncedAt,publisher:live?"API-Football":"ESPN",reliability:"Structured match result",teams:[m.home,m.away],players:[],matchId:m.id,competition:m.competition}));res.locals.news=[...res.locals.news,...briefs]}
+    if(!live&&!replay){const roster=rosterPlayers(),counts=new Map<string,number>();for(const p of roster)counts.set(p.name,(counts.get(p.name)||0)+1);
+ res.locals.news=res.locals.news.map((n:any)=>{if(n.matchId)return n;const txt=(n.headline+" "+n.summary).toLocaleLowerCase();return {...n,players:roster.filter(p=>counts.get(p.name)===1&&p.name.includes(" ")&&txt.includes(p.name.toLocaleLowerCase())).map(p=>p.id)}})}
     res.locals.meta = {
-      mode: live ? "provider" : "archive",
-      date: live ? new Date().toISOString().slice(0, 10) : cutoff,
-      season: live ? "Current" : season,
-      source: live ? "API-Football" : "OpenFootball",
-      syncedAt: live ? snapshot?.syncedAt || null : source.retrievedAt || null,
-      stale: snapshot?.stale || false,
-      error: snapshot?.error || null,
+      mode: replay?"archive":"provider",
+      date: !replay ? new Date().toISOString().slice(0, 10) : cutoff,
+      season: !replay ? "Current" : season,
+      source: replay?"OpenFootball":live?"API-Football":"ESPN",
+      syncedAt: live ? snapshot?.syncedAt || null : replay?source.retrievedAt:feeds.map(f=>String(f.updated)).sort()[0]||null,
+      stale: historyUnavailable || snapshot?.stale || (!live && !replay && (!feeds.length || feeds.some(f => Date.now()-Date.parse(String(f.updated)) > 120000))),
+      error: historyUnavailable ? 'Match history temporarily unavailable' : snapshot?.error || null,
     };
     next();
   });
@@ -64,7 +67,7 @@ export function football(db?: PrismaClient) {
     res.write(": connected\n\n");
     const timer = setInterval(async () => {
       try {
-        const snap = live ? await liveSnapshot(db!) : null;
+        const snap = live ? await liveSnapshot(db!) : replay?null:{syncedAt:scores().map(f=>String(f.updated)).sort().at(-1)};
         if (snap?.syncedAt && snap.syncedAt !== previous) {
           previous = snap.syncedAt;
           res.write("data: " + JSON.stringify({ syncedAt: previous }) + "\n\n");
@@ -78,12 +81,12 @@ export function football(db?: PrismaClient) {
   r.get("/overview", (_req, res) => {
     const all: Match[] = res.locals.matches,
       meta = res.locals.meta,
-      ms = all.filter((m) => live || m.season === season),
+      ms = all.filter((m) => !replay || m.season === season),
       up = sortUpcoming(ms),
       day = up.filter((m) => m.date.startsWith(meta.date)),
       eng = day.filter((m) => m.competition === "Premier League");
     const hero =
-      (live ? up : eng.filter((m) => m.home.includes("Arsenal")))[0] ||
+      (!replay ? up : eng.filter((m) => m.home.includes("Arsenal")))[0] ||
       up[0] ||
       sortResults(ms)[0];
     res.json({
@@ -122,7 +125,7 @@ export function football(db?: PrismaClient) {
         id: name,
         name,
       })),
-      ...editorial.players.map((p) => ({
+      ...(!live&&!replay?rosterPlayers():editorial.players).map((p) => ({
         kind: "players",
         id: p.id,
         name: p.name,
@@ -211,7 +214,7 @@ export function football(db?: PrismaClient) {
             statistics: [],
             stale: true,
           }))
-        : { events: (m as any).events || [] },
+        : replay?{ events: (m as any).events || [] }:await espnDetail((m as any).code,m.id.slice(5),m.status==="live"),
       h2h: sortResults(
         ms.filter(
           (x) =>
@@ -220,7 +223,7 @@ export function football(db?: PrismaClient) {
             [x.home, x.away].includes(m.away),
         ),
       ).slice(0, 10),
-      prediction: !live ? replayPrediction(m) : null,
+      prediction: replay ? replayPrediction(m) : null,
     });
   });
   r.get("/predictions/:id", async (req, res) => {
@@ -228,59 +231,7 @@ export function football(db?: PrismaClient) {
       (m) => m.id === req.params.id,
     );
     if (!m) return void res.status(404).json({ error: "Match unavailable" });
-    if (!live)
-      return void res.json(
-        replayPrediction(m) || {
-          available: false,
-          reason:
-            "No eligible forecast using results available on the replay date.",
-        },
-      );
-    if (!process.env.ML_SERVICE_URL)
-      return void res.json({
-        available: false,
-        reason: "No evaluated model output for this fixture.",
-      });
-    try {
-      const out = await fetch(process.env.ML_SERVICE_URL + "/predict", {
-        method: "POST",
-        headers: {
-          "content-type": "application/json",
-          "X-Service-Key": process.env.ML_SERVICE_KEY || "",
-        },
-        body: JSON.stringify({
-          home: m.home,
-          away: m.away,
-          date: m.date.slice(0, 10),
-          history: live
-            ? (res.locals.matches as Match[])
-                .filter(
-                  (x) =>
-                    x.status === "finished" &&
-                    x.hg != null &&
-                    x.ag != null &&
-                    x.date.slice(0, 10) < m.date.slice(0, 10),
-                )
-                .slice(0, 20000)
-                .map((x) => ({
-                  home: x.home,
-                  away: x.away,
-                  date: x.date.slice(0, 10),
-                  hg: x.hg,
-                  ag: x.ag,
-                }))
-            : [],
-        }),
-        signal: AbortSignal.timeout(5000),
-      });
-      res.json(
-        out.ok
-          ? await out.json()
-          : { available: false, reason: "Historical coverage unavailable." },
-      );
-    } catch {
-      res.json({ available: false, reason: "Prediction service unavailable." });
-    }
+    res.json(replay?replayPrediction(m)||{available:false,reason:"Replay forecast unavailable."}:await forecast(db,m,live?"api-football":"espn"));
   });
   r.get("/national", async (_req, res) =>
     res.json(
@@ -291,7 +242,7 @@ export function football(db?: PrismaClient) {
               select: { name: true },
             })
           ).map((x) => x.name)
-        : distinct(international.flatMap((m) => [m.home, m.away])),
+        : replay?distinct(international.flatMap((m) => [m.home, m.away])):[],
     ),
   );
   r.get(["/leagues", "/competitions", "/teams", "/seasons"], (req, res) => {
@@ -300,7 +251,7 @@ export function football(db?: PrismaClient) {
       distinct(
         req.path === "/teams"
           ? ms
-              .filter((m) => live || m.season === season)
+              .filter((m) => !replay || m.season === season)
               .flatMap((m) => [m.home, m.away])
           : req.path === "/seasons"
             ? ms.map((m) => m.season)
@@ -366,7 +317,8 @@ export function football(db?: PrismaClient) {
         seasons,
         competition: scope[0]?.competition,
         teams: distinct(scope.flatMap((m) => [m.home, m.away])),
-        standings:
+        scorers:!replay&&!live?rosterPlayers().filter(p=>scope.some(m=>m.home===p.club||m.away===p.club)&&typeof p.stats["Total Goals"]==="number"&&String(p.season).includes(chosen)).sort((a,b)=>b.stats["Total Goals"]-a.stats["Total Goals"]).slice(0,25):[],
+        standings:!replay&&!live&&!db?[]:
           normalizedGroups?.length === 1 ? normalizedGroups[0] : standings,
         squad:
           provider?.players.map((p) => ({
@@ -375,7 +327,7 @@ export function football(db?: PrismaClient) {
             shirt: p.number,
             country: p.nationality || "",
             season: chosen,
-          })) || editorial.players.filter((p) => sameTeam(p.club, id)),
+          })) || (!replay&&!live?rosterPlayers():editorial.players).filter((p) => sameTeam(p.club, id)),
         upcoming: sortUpcoming(scope).slice(0, 50),
         results: results.slice(0, 50),
         rounds: distinct(scope.map((m) => String(m.round))),
@@ -409,6 +361,8 @@ export function football(db?: PrismaClient) {
       });
     },
   );
+  r.get("/media-map",(_req,res)=>{const map=replay||live?{}:marks();for(const m of res.locals.matches){if(m.homeLogo)map[m.home]=m.homeLogo;if(m.awayLogo)map[m.away]=m.awayLogo;if(m.leagueLogo)map[m.competition]=m.leagueLogo}res.json(map)});
+  r.get("/player-watch",async (_req,res)=>res.json(live ? currentReports(await licensedAvailability(db!)) : !replay ? rosterPlayers().filter(p=>p.availability?.status!=="Unknown") : []));
   r.get("/players", async (_req, res) => {
     const known = live
       ? await db!.player.findMany({
@@ -418,7 +372,7 @@ export function football(db?: PrismaClient) {
         })
       : [];
     res.json([
-      ...editorial.players,
+      ...(!live&&!replay?rosterPlayers():editorial.players),
       ...known.map((p) => ({
         ...p,
         club: "",
@@ -429,7 +383,7 @@ export function football(db?: PrismaClient) {
     ]);
   });
   r.get("/players/:id", async (req, res) => {
-    const p = editorial.players.find((p) => p.id === req.params.id);
+    const p = (!live&&!replay?rosterPlayers():editorial.players).find((p) => p.id === req.params.id);
     if (!p && live) {
       const year = Number(
         req.query.season ||
@@ -438,11 +392,16 @@ export function football(db?: PrismaClient) {
           new Date().getUTCFullYear(),
       );
       const profile = await providerPlayer(db!, String(req.params.id), year);
-      if (profile) return void res.json(profile);
+      if (profile) {
+        const reports = await licensedAvailability(db!, profile.id);
+        return void res.json({...profile, availability:currentReports(reports)[0]?.availability,
+          statusHistory:reports.map(r=>r.availability), news:res.locals.news.filter((n:any)=>n.players?.includes(profile.id))});
+      }
     }
     if (!p) return void res.status(404).json({ error: "Player unavailable" });
     res.json({
       ...p,
+      statusHistory:!replay&&!live?statusHistory(p.id):[],
       news: res.locals.news.filter((n: any) => n.players?.includes(p.id)),
       socials: editorial.socials.filter(
         (s) => s.entityType === "player" && s.entity === p.name && s.verified,

@@ -1,3 +1,4 @@
+import {GlowCursor,DeskNavigation} from "./live-features";
 import {PageMotion} from "./animation/motion";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
@@ -90,7 +91,7 @@ export default function Layout() {
     stream.onmessage = () => {
       void client.invalidateQueries({
         predicate: (q) =>
-          /^(overview|matches|fixtures|results|competitions|teams)/.test(
+          /^(overview|scoreboard|matches|fixtures|results|competitions|teams|players|player-watch|news|predictions)/.test(
             String(q.queryKey[0]),
           ),
       });
@@ -157,7 +158,7 @@ export default function Layout() {
         </div>
       </aside>
       <div className="main">
-        <header>
+        <GlowCursor/><header><DeskNavigation/>
           <button
             className="icon mobile"
             aria-label="Open navigation"
@@ -200,8 +201,8 @@ export default function Layout() {
             <span className="mode">
               <i />
               {overview.data?.meta.mode === "provider"
-                ? "Provider feed"
-                : location.pathname==="/"?"ESPN scoreboard":"Archive replay"}
+                ? "LIVE · "+overview.data.meta.source+(overview.data.meta.syncedAt?" · "+new Date(overview.data.meta.syncedAt).toLocaleTimeString():" · Awaiting sync")
+                : overview.data?.meta.mode==="archive"?"REPLAY DATA":"Connecting"}
             </span>
             <button
               className="icon"
@@ -239,8 +240,8 @@ export default function Layout() {
         <footer>
           FOOTSTAT{" "}
           <span>
-            Data · {overview.data?.meta.source || "Football archive"} &nbsp; /
-            &nbsp; <a href="/media/credits.html">Media credits</a>
+            Data · {overview.data?.meta.source || "Connecting"} &nbsp; /
+            &nbsp; {overview.data?.meta.mode==="archive"&&<a href="/media/credits.html">Media credits</a>}
           </span>
         </footer>
       </div>

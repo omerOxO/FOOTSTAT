@@ -717,8 +717,7 @@ export type ArchiveFixture = {
 
 // Public-domain archive names are unique inside a competition. Provider aliases can be
 // explicitly cross-linked to the same canonical records when a verified mapping exists.
-export async function importArchive(db: PrismaClient, rows: ArchiveFixture[]) {
-  const provider = "openfootball";
+export async function importArchive(db: PrismaClient, rows: ArchiveFixture[],provider="openfootball") {
   const competitionIds = new Map<string, string>();
   const seasonIds = new Map<string, string>();
   const teamIds = new Map<string, string>();

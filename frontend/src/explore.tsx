@@ -1,3 +1,4 @@
+import {PlayerWatch} from "./live-features";
 import { ProfileFixtures } from "./profile-fixtures";
 import { useState } from "react";
 import { Link, useParams, useLocation } from "react-router-dom";
@@ -239,7 +240,7 @@ export function Profile() {
           "Fixtures",
           "Results",
           club ? "Squad" : "Teams",
-          ...(club ? ["Updates"] : []),
+          ...(club ? ["Updates"] : ["Scorers","Stats"]),
         ].map((x) => (
           <button
             className={tab === x ? "on" : ""}
@@ -308,7 +309,7 @@ export function Profile() {
                   </section>
                 ))
               ) : (
-                <Table rows={d.standings} />
+                d.standings.length?<Table rows={d.standings} />:<Empty>Season standings unavailable from the current feed.</Empty>
               )}
             </>
           )}
@@ -327,6 +328,7 @@ export function Profile() {
           rounds={d.rounds}
         />
       )}
+      {tab==="Scorers"&&(d.scorers?.length?d.scorers.map((p:any)=><Link className="newscard" key={p.id} to={href("players",p.id)}>{p.name} · {p.stats["Total Goals"]} goals</Link>):<Empty>Scorer rankings unavailable for this season.</Empty>)}{tab==="Stats"&&<div className="panel">Completed matches {d.played} · Total goals {d.goals}</div>}{club&&tab==="Updates"&&<PlayerWatch teams={[d.name]}/>}
       {tab === "Teams" && (
         <div className="entitygrid">
           {d.teams.map((x: string) => (
@@ -368,7 +370,7 @@ function TeamUpdates({ id }: { id: string }) {
     <>
       {q.data.items?.length ? (
         q.data.items.map((n: any) => (
-          <a className="newscard" href={n.url} key={n.id}>
+          <a className="newscard" href={"/news/"+encodeURIComponent(n.id)} key={n.id}>
             <small>
               {n.publisher} · {date(n.date)}
             </small>
@@ -399,14 +401,7 @@ function TeamUpdates({ id }: { id: string }) {
         </div>
       ))}
       {q.data.socials?.map((s: any) => (
-        <a
-          className="secondary"
-          href={s.url}
-          key={s.url}
-          title={"Verified via " + s.source + " · " + s.lastChecked}
-        >
-          {s.platform}
-        </a>
+        <button className="secondary" key={s.url} onClick={()=>navigator.clipboard.writeText(s.url)}>{s.platform} · {new URL(s.url).hostname}{new URL(s.url).pathname} · Copy</button>
       ))}
     </>
   ) : (
@@ -443,9 +438,9 @@ export function News() {
         <a
           key={n.id}
           className="newscard"
-          target="_blank"
+
           rel="noreferrer"
-          href={n.url}
+          href={"/news/"+encodeURIComponent(n.id)}
         >
           <small>
             {n.category} · {n.publisher} · {n.dateMeaning} {date(n.date, true)}
@@ -453,7 +448,7 @@ export function News() {
           <h2>{n.headline}</h2>
           <p>{n.summary}</p>
           <span>
-            {n.dateMeaning ? "View data provider" : "Read original report"} ↗
+            {n.dateMeaning ? "View data provider" : "Read report"} ↗
           </span>
         </a>
       ))}

@@ -1,3 +1,6 @@
+import {ScoreTicker,HeadlineCarousel} from "./score-feeds";
+import {PlayerWatch} from "./live-features";
+import {ProviderImage} from "./provider-image";
 import { lazy, Suspense, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api, time, date } from "./services";
@@ -13,13 +16,15 @@ export default function LiveDesk() {
       queryFn: () => api("scoreboard"),
       refetchInterval: 30000,
     }),
-    [league, set] = useState("");
+    [league, set] = useState(""),
+    [selectedDay,setDay]=useState("");
   const feeds = q.data || [],
     games = feeds
       .filter((f: any) => !league || league === f.league)
       .flatMap((f: any) =>
         f.matches.map((m: any) => ({ ...m, updated: f.updated })),
       )
+      .filter((m:any)=>!selectedDay || new Date(m.date).toLocaleDateString("en-CA")===selectedDay)
       .sort((a: any, b: any) => a.date.localeCompare(b.date));
   const featured =
     games.find((m: any) => m.status === "in") ||
@@ -33,8 +38,9 @@ export default function LiveDesk() {
           THE MATCH DESK<span>.</span>
         </h1>
       </div>
+      <ScoreTicker matches={games}/>
       <section className="hero foothero">
-        <img className="heroimg" src="/media/pitch.jpg" alt="" />
+
         <div className="heroshade" />
         <div className="herocontent">
           <div className="herotag">{featured?.league || "Scoreboard"}</div>
@@ -60,10 +66,13 @@ export default function LiveDesk() {
           </Suspense>
         </div>
       </section>
+      {featured&&<Link className="button spotlight" to={"/matches/"+(featured.internalId||"espn-"+featured.id)}>View match</Link>}
+      <div className="league-strip">{feeds.map((f:any)=><Link key={f.league} to={"/competitions/"+encodeURIComponent(f.matches[0]?.league||f.league)}><ProviderImage src={f.matches[0]?.leagueLogo} name={f.matches[0]?.league||f.league}/>{f.matches[0]?.league||f.league}</Link>)}</div>
       <div className="section-title" data-reveal>
         <h2>Scoreboard</h2>
-        <Link to="/archive">Historical replay</Link>
+        <Link to="/fixtures">Fixtures</Link>
       </div>
+      <label>Match date <input type="date" value={selectedDay} onChange={e=>setDay(e.target.value)}/></label>
       <div className="tabs">
         <button className={!league ? "on" : ""} onClick={() => set("")}>
           All leagues
@@ -81,15 +90,15 @@ export default function LiveDesk() {
       {!q.data ? (
         <QueryState query={q} />
       ) : !games.length ? (
-        <Empty>Awaiting current match data from ESPN.</Empty>
+        <Empty>No fixtures available for this selection.</Empty>
       ) : (
         <div className="scoregrid">
           {games.map((m: any) => (
             <Hover key={m.id}>
               <a
                 className="scoretile"
-                href={m.url}
-                target="_blank"
+                href={"/matches/"+encodeURIComponent(m.internalId||"espn-"+m.id)}
+
                 rel="noreferrer"
               >
                 <small>
@@ -97,13 +106,13 @@ export default function LiveDesk() {
                 </small>
                 {[m.home, m.away].map((s) => (
                   <strong key={s.name}>
-                    {s.crest && <img src={s.crest} alt="" loading="lazy" />}
+                    <ProviderImage name={s.name} src={s.crest}/>
                     {s.name}
                     <b>{s.score}</b>
                   </strong>
                 ))}
                 <small>
-                  ESPN ·{" "}
+                  {m.source||"ESPN"} ·{" "}
                   {Date.now() - Date.parse(m.updated) > 180000
                     ? "Delayed · "
                     : ""}
@@ -114,6 +123,8 @@ export default function LiveDesk() {
           ))}
         </div>
       )}
+      <HeadlineCarousel/>
+      <PlayerWatch/>
     </>
   );
 }

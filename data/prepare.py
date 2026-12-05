@@ -38,7 +38,9 @@ def load_season(args):
     league, zone = LEAGUES[code]
     rows = []
     for item in raw["matches"]:
-        score = item.get("score", {}).get("ft")
+        raw_score = item.get("score") or {}
+        score = raw_score.get("ft") if isinstance(raw_score, dict) else raw_score
+        if not isinstance(score,list) or len(score)!=2 or not all(type(g) is int for g in score): continue
         if not score or not item.get("date"):
             continue
         day = item["date"]

@@ -1,3 +1,4 @@
+import os
 """Chronological model selection, calibration and frozen holdout evaluation."""
 from copy import deepcopy
 import hashlib
@@ -11,7 +12,7 @@ from sklearn.metrics import accuracy_score, confusion_matrix, log_loss, precisio
 import torch
 from torch.nn import functional as F
 
-from model import CHECKPOINT, DATA, ROOT, VERSION, MatchGRU, read_matches, samples
+from model import LIVE_MODEL, WINDOW, CHECKPOINT, DATA, ROOT, VERSION, MatchGRU, read_matches, samples
 
 
 def metrics(y, p):
@@ -38,6 +39,8 @@ def main():
     rows, x, c = zip(*samples(matches))
     years = np.array([m["date"][:10] for m in rows])
     train, val, test = years < "2023-07-01", (years >= "2023-07-01") & (years < "2024-07-01"), years >= "2024-07-01"
+    if LIVE_MODEL:
+        unique=np.unique(years);early=os.getenv("WALK_FORWARD")=="early";cut1,cut2=unique[int((.50 if early else .68)*len(unique))],unique[int((.68 if early else .84)*len(unique))];train,val,test=years<cut1,(years>=cut1)&(years<cut2),(years>=cut2)&((years<unique[int(.84*len(unique))]) if early else True)
     goals = torch.tensor([[m["hg"], m["ag"]] for m in rows], dtype=torch.float32)
     labels = torch.tensor([0 if m["hg"] > m["ag"] else 2 if m["hg"] < m["ag"] else 1 for m in rows])
     x, c = torch.tensor(np.array(x)), torch.tensor(np.array(c))
@@ -52,7 +55,7 @@ def main():
         model.train()
         for ids in torch.tensor(np.flatnonzero(train))[torch.randperm(train.sum())].split(256):
             logits, rates = model(x[ids], c[ids])
-            loss = F.cross_entropy(logits, labels[ids]) + 0.25 * criterion(rates, goals[ids])
+            loss = F.cross_entropy(logits, labels[ids],weight=torch.tensor([1.,1.35,1.]) if LIVE_MODEL else None) + 0.25 * criterion(rates, goals[ids])
             opt.zero_grad()
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 2.)
@@ -78,9 +81,13 @@ def main():
     results = {"GRU": metrics(labels[test].numpy(), probs)}
     validation = {"GRU": F.cross_entropy(vl / temperature, labels[val]).item()}
     baseline = np.column_stack([x.mean(2).flatten(1).numpy(), x[:, :, -5:].mean(2).flatten(1).numpy(), c.numpy()])
-    for name, estimator in [("Logistic regression", LogisticRegression(max_iter=500)),
+    estimators = [("Logistic regression", LogisticRegression(max_iter=500)),
                             ("Random forest", RandomForestClassifier(n_estimators=100, min_samples_leaf=18,
-                                                                    random_state=24, n_jobs=2))]:
+                                                                    random_state=24, n_jobs=2))]
+    if LIVE_MODEL:
+        from xgboost import XGBClassifier
+        estimators.append(("XGBoost",XGBClassifier(max_depth=3,n_estimators=100,n_jobs=2,random_state=24)))
+    for name,estimator in estimators:
         estimator.fit(baseline[train], labels[train].numpy())
         validation[name] = log_loss(labels[val], estimator.predict_proba(baseline[val]))
         results[name] = metrics(labels[test].numpy(), estimator.predict_proba(baseline[test]))
@@ -95,7 +102,11 @@ def main():
                   excludedInsufficientHistory=len(matches)-len(rows), validationLogLoss=validation,
                   temperature=temperature, epochs=epoch+1, outcomes=["home", "draw", "away"],
                   metrics=results, goalMAE=(rates - goals[test]).abs().mean(0).tolist())
-    (ROOT / "evaluation.json").write_text(json.dumps(report, indent=2), encoding="utf8")
+    report["window"]=WINDOW
+    for result in report["metrics"].values():
+        matrix=np.array(result["confusion"]);result["perClassRecall"]=(matrix.diagonal()/matrix.sum(1).clip(min=1)).tolist()
+    ((DATA / f"evaluation-{WINDOW}.json") if LIVE_MODEL else ROOT / "evaluation.json").write_text(json.dumps(report, indent=2), encoding="utf8")
+    if LIVE_MODEL:return
     from inference import export_predictions
     export_predictions(matches)
 
