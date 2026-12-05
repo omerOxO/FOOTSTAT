@@ -1,3 +1,4 @@
+import {HorizontalScrollCarousel} from "./components/animations/HorizontalScrollCarousel";
 import { Link } from "react-router-dom";
 import { useReducedMotion } from "motion/react";
 import { useState } from "react";
@@ -62,20 +63,5 @@ export function HeadlineCarousel() {
   const news = useApi<any[]>("news");
   const articles = news.data?.slice(0, 8);
   if (!articles?.length) return null;
-  return (
-    <section aria-label="Headlines">
-      <h2>Headlines</h2>
-      <div className="headlinecarousel">
-        {articles.map((a) => (
-          <Link key={a.id} to={href("news", a.id)}>
-            <small>
-              {a.publisher} · {date(a.date, true)}
-            </small>
-            <h3>{a.headline}</h3>
-            <span>{a.status}</span>
-          </Link>
-        ))}
-      </div>
-    </section>
-  );
+  return <HorizontalScrollCarousel label="Headlines" cards={articles.map(a=>({id:a.id,title:a.headline,description:[a.publisher,date(a.date,true),a.status].filter(Boolean).join(" · "),href:href("news",a.id)}))}/>;
 }

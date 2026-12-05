@@ -1,0 +1,370 @@
+.shiftNav,
+.slideTabs,
+.spotCTA,
+.clipTile,
+.outlineGrid,
+.hoverRow > div,
+.deskTitle,
+.predictionHeading,
+.forecastCrystal {
+  position: relative;
+}
+.shiftNav {
+  display: flex;
+  flex: none;
+  gap: 0.15rem;
+  z-index: 8;
+}
+.shiftNav button,
+.slideTabs button {
+  background: none;
+  border: 0;
+  color: var(--ink);
+  padding: 0.55rem 0.7rem;
+  cursor: pointer;
+  font-weight: 600;
+}
+.shiftNav button[aria-expanded="true"] {
+  color: var(--lime);
+}
+.shiftPanel {
+  position: absolute;
+  top: calc(100% + 12px);
+  left: 0;
+  width: 100%;
+  padding: 0.6rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 8px 20px var(--shadow);
+}
+.navBridge {
+  position: absolute;
+  inset: -14px 0 auto;
+  height: 14px;
+}
+.navNub {
+  position: absolute;
+  top: -5px;
+  width: 9px;
+  height: 9px;
+  background: var(--panel);
+  border-left: 1px solid var(--line);
+  border-top: 1px solid var(--line);
+  transform: translateX(-50%) rotate(45deg);
+}
+.shiftPanel a {
+  display: block;
+  padding: 0.6rem;
+  border-radius: 4px;
+}
+.shiftPanel a:is(:hover, :focus-visible) {
+  background: var(--highlight);
+}
+.spotCTA {
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent);
+  color: var(--bg);
+}
+.spotCTA i {
+  pointer-events: none;
+  position: absolute;
+  width: 7rem;
+  height: 7rem;
+  margin-left: -3.5rem;
+  border-radius: 50%;
+  background: var(--ink);
+}
+.spotCTA span {
+  position: relative;
+}
+.spotCTA:hover span {
+  color: white;
+  mix-blend-mode: difference;
+}
+.slideTabs {
+  display: flex;
+  max-width: 100%;
+  width: max-content;
+  overflow: auto;
+  gap: 0.1rem;
+  padding: 0.25rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 2rem;
+  margin: 1rem 0;
+}
+.slideTabs i {
+  position: absolute;
+  left: 0;
+  top: 0.25rem;
+  bottom: 0.25rem;
+  border-radius: 2rem;
+  background: var(--ink);
+}
+.slideTabs button {
+  position: relative;
+  white-space: nowrap;
+  z-index: 1;
+  color: #fff;
+  mix-blend-mode: difference;
+}
+.clipGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: 0.65rem;
+  margin-block: 1rem;
+}
+.clipTile {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 0.4rem;
+  overflow: hidden;
+  text-align: center;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 0.75rem;
+}
+.clipTile i {
+  position: absolute;
+  inset: 0;
+  background: var(--highlight);
+  clip-path: polygon(0 0, 0 0, 0 0, 0 0);
+}
+.clipTile span,
+.clipTile small {
+  position: relative;
+}
+.entity .hoverRow {
+  display: block;
+  min-width: 0;
+  flex: 1;
+}
+.hoverRow > div {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.5rem 1.5rem 0.5rem 0;
+}
+.hoverRow strong span {
+  display: inline-block;
+}
+.hoverRow img {
+  position: absolute;
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+  pointer-events: none;
+  z-index: 2;
+  margin: -29px;
+}
+.hoverRow i {
+  position: absolute;
+  right: 0.2rem;
+  top: 25%;
+  color: var(--lime);
+}
+.outlineGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 1rem;
+  margin: 1.4rem 6px;
+}
+.outlineGrid a {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 1rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+.outlineGrid img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
+.outlineGrid i {
+  position: absolute;
+  border: 2px solid var(--lime);
+  border-radius: 4px;
+  pointer-events: none;
+  transition: all 0.35s cubic-bezier(0.22, 0.9, 0.3, 1);
+}
+.velocity {
+  position: relative;
+  margin: 1.25rem 0;
+}
+.velocity > div {
+  position: sticky;
+  top: 15vh;
+  overflow: clip;
+  background: var(--panel);
+  border-block: 1px solid var(--line);
+}
+.velocity p {
+  width: max-content;
+  max-width: none;
+  white-space: nowrap;
+  margin: 0;
+  padding: 0.35em 0;
+  font:
+    700 clamp(2rem, 5vw, 5rem)/1.1 "Barlow Condensed",
+    sans-serif;
+  color: var(--ink);
+}
+.featureCarousel {
+  position: relative;
+  min-width: 0;
+  margin: 2rem 0;
+}
+.carouselStage h2 {
+  margin-bottom: 1rem;
+}
+.featureCarousel.pinned .carouselStage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.carouselViewport {
+  overflow-x: auto;
+}
+.pinned .carouselViewport {
+  overflow: clip;
+}
+.carouselTrack {
+  display: flex;
+  width: max-content;
+  gap: 1rem;
+  padding: 0.25rem;
+}
+.carouselTrack a {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  width: clamp(17rem, 37vw, 32rem);
+  min-height: clamp(12rem, 35vh, 24rem);
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--accent);
+  background: var(--panel);
+}
+.carouselTrack a:hover {
+  background: var(--highlight);
+}
+.carouselTrack img {
+  max-width: 100%;
+  object-fit: cover;
+}
+.deskTitle {
+  height: clamp(4.5rem, 11vw, 9rem);
+  display: grid;
+  align-items: center;
+}
+.deskTitle .tech-text {
+  position: absolute;
+  inset: 0;
+}
+.deskTitle:has([data-ready="true"]) h1,
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.predictionHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 10rem;
+}
+.forecastCrystal {
+  flex: 0 1 15rem;
+  height: 10rem;
+  overflow: hidden;
+}
+.profileFoil {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.profileFoil .holo-card {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+}
+.profileFoil > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.newsGlow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+.newsGlow * {
+  pointer-events: none;
+}
+:where(.shiftNav, .clipGrid, .slideTabs, .outlineGrid, .carouselTrack)
+  :is(a, button):focus-visible,
+.hoverRow:focus-visible,
+.spotCTA:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: -2px;
+}
+@media (max-width: 800px) {
+  .shiftNav {
+    display: none;
+  }
+}
+@media (max-width: 767px), (hover: none) {
+  .hoverRow img,
+  .spotCTA i {
+    display: none;
+  }
+  .clipGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .carouselTrack a {
+    width: min(300px, 78vw);
+  }
+  .velocity {
+    height: auto !important;
+  }
+  .velocity p {
+    white-space: normal;
+    width: auto;
+    transform: none !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .velocity p {
+    white-space: normal;
+    width: auto;
+  }
+  .outlineGrid i {
+    transition: none;
+  }
+  .spotCTA i,
+  .hoverRow img {
+    display: none;
+  }
+}
+
+.main > main {
+  min-height: calc(100svh - 64px);
+}
+.playercard:has(.profileFoil) :is(.cardname,.cardtop,.cardedges) {pointer-events:none}
+.profileFoil .holo-card__face img {z-index:auto}
+.hoverRow:focus-visible i {transform:translateX(4px)}

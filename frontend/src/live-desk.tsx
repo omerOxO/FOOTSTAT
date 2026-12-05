@@ -1,15 +1,15 @@
+import {DeskTitle} from "./components/animations/FootballEffects";
+import {SpotlightButton} from "./components/animations/SpotlightButton";
+import {ClipPathLinks} from "./components/animations/ClipPathLinks";
 import {ScoreTicker,HeadlineCarousel} from "./score-feeds";
 import {PlayerWatch} from "./live-features";
 import {ProviderImage} from "./provider-image";
-import { lazy, Suspense, useState } from "react";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api, time, date } from "./services";
 import { Hover } from "./animation/motion";
 import { Link } from "react-router-dom";
 import { Empty, QueryState } from "./ui";
-const Orb = lazy(() =>
-  import("./animation/orb").then((m) => ({ default: m.MatchOrb })),
-);
 export default function LiveDesk() {
   const q = useQuery({
       queryKey: ["scoreboard"],
@@ -30,15 +30,14 @@ export default function LiveDesk() {
     games.find((m: any) => m.status === "in") ||
     games.find((m: any) => m.status === "pre") ||
     games.at(-1);
+  if(!q.data) return <QueryState query={q}/>;
   return (
     <>
       <div className="deskhead">
         <div className="eyebrow">FOOTSTAT / MATCH INTELLIGENCE</div>
-        <h1>
-          THE MATCH DESK<span>.</span>
-        </h1>
+        <DeskTitle/>
       </div>
-      <ScoreTicker matches={games}/>
+
       <section className="hero foothero">
 
         <div className="heroshade" />
@@ -60,14 +59,10 @@ export default function LiveDesk() {
             </p>
           )}
         </div>
-        <div className="herocorner">
-          <Suspense>
-            <Orb />
-          </Suspense>
-        </div>
+
       </section>
-      {featured&&<Link className="button spotlight" to={"/matches/"+(featured.internalId||"espn-"+featured.id)}>View match</Link>}
-      <div className="league-strip">{feeds.map((f:any)=><Link key={f.league} to={"/competitions/"+encodeURIComponent(f.matches[0]?.league||f.league)}><ProviderImage src={f.matches[0]?.leagueLogo} name={f.matches[0]?.league||f.league}/>{f.matches[0]?.league||f.league}</Link>)}</div>
+      {featured&&<SpotlightButton href={"/matches/"+(featured.internalId||"espn-"+featured.id)}>View match</SpotlightButton>}
+      <ClipPathLinks items={feeds.map((f:any)=>{const name=f.matches[0]?.league||f.league;return {label:name,href:"/competitions/"+encodeURIComponent(name),icon:<ProviderImage name={name} src={f.matches[0]?.leagueLogo}/>}})}/>
       <div className="section-title" data-reveal>
         <h2>Scoreboard</h2>
         <Link to="/fixtures">Fixtures</Link>
@@ -95,11 +90,11 @@ export default function LiveDesk() {
         <div className="scoregrid">
           {games.map((m: any) => (
             <Hover key={m.id}>
-              <a
+              <Link
                 className="scoretile"
-                href={"/matches/"+encodeURIComponent(m.internalId||"espn-"+m.id)}
+                to={"/matches/"+encodeURIComponent(m.internalId||"espn-"+m.id)}
 
-                rel="noreferrer"
+
               >
                 <small>
                   {date(m.date)} · {m.detail}
@@ -118,11 +113,12 @@ export default function LiveDesk() {
                     : ""}
                   Updated {time(m.updated)}
                 </small>
-              </a>
+              </Link>
             </Hover>
           ))}
         </div>
       )}
+      <ScoreTicker matches={games}/>
       <HeadlineCarousel/>
       <PlayerWatch/>
     </>

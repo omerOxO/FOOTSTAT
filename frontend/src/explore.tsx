@@ -1,3 +1,6 @@
+import {mediaPath} from "./provider-image";
+import {VelocityText} from "./components/animations/VelocityText";
+import {HoverLink} from "./components/animations/HoverLink";
 import {PlayerWatch} from "./live-features";
 import { ProfileFixtures } from "./profile-fixtures";
 import { useState } from "react";
@@ -21,6 +24,7 @@ export function Directory() {
     q = useApi(kind),
     [filter, set] = useState(""),
     [limit, more] = useState(36);
+  const marks=useApi("media-map");
   if (!q.data) return <QueryState query={q} />;
   const players = kind === "players",
     comps = kind === "competitions",
@@ -58,7 +62,7 @@ export function Directory() {
             <PlayerCard p={x} key={x.id} />
           ) : (
             <div className="entity" key={x}>
-              <Link to={href(nation ? "teams" : kind, x)}>
+              {comps ? <HoverLink heading={x} subheading={regions[x]||"Competition"} href={"/competitions/"+encodeURIComponent(x)} imgSrc={mediaPath(marks.data?.[x])}/> : <Link to={href(nation ? "teams" : kind, x)}>
                 {comps ? <LeagueMark name={x} /> : <Crest name={x} />}
                 <div>
                   <h3>{short(x)}</h3>
@@ -70,7 +74,7 @@ export function Directory() {
                         : "Club profile"}
                   </small>
                 </div>
-              </Link>
+              </Link>}
               <Save kind={nation ? "teams" : kind} id={x} />
             </div>
           ),
@@ -170,6 +174,7 @@ export function Fixtures() {
       ) : (
         <>
           <MatchRows matches={q.data.items} />
+          {path==="results"&&q.data.items.length>0&&<VelocityText height={140} text={q.data.items.slice(0,3).map((m:any)=>m.home+" "+m.hg+"–"+m.ag+" "+m.away).join("  ·  ")}/>}
           <div className="pager">
             <button disabled={page === 1} onClick={() => setPage(page - 1)}>
               Previous

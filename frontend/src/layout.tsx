@@ -1,4 +1,5 @@
-import {GlowCursor,DeskNavigation} from "./live-features";
+import {ShiftingDropDown} from "./components/animations/ShiftingDropDown";
+import {NewsGlow} from "./components/animations/FootballEffects";
 import {PageMotion} from "./animation/motion";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
@@ -128,7 +129,7 @@ export default function Layout() {
           onClick={() => setOpen(false)}
         />
       )}
-      <aside className={open ? "open" : ""}>
+      <aside id="football-navigation" className={open ? "open" : ""}>
         <Link className="brand" to="/">
           <span className="brandmark">
             <i />
@@ -158,10 +159,10 @@ export default function Layout() {
         </div>
       </aside>
       <div className="main">
-        <GlowCursor/><header><DeskNavigation/>
+        {location.pathname==="/news"&&<NewsGlow/>}<header><ShiftingDropDown/>
           <button
             className="icon mobile"
-            aria-label="Open navigation"
+            aria-label="Open navigation" aria-expanded={open} aria-controls="football-navigation"
             onClick={() => setOpen(true)}
           >
             <Menu />

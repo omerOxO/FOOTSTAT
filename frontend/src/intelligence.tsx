@@ -1,3 +1,7 @@
+import {ProviderImage,mediaPath} from "./provider-image";
+import {ProfileFoil,ForecastCrystal} from "./components/animations/FootballEffects";
+import {OutlineCards} from "./components/animations/OutlineCards";
+import {SlideTabs} from "./components/animations/SlideTabs";
 import {PlayerWatch} from "./live-features";
 import { useState } from "react";
 import { useParams, Link } from "react-router-dom";
@@ -106,19 +110,8 @@ export function Match() {
         {m.venue && <small>{m.venue}</small>}
         {m.score?.p && <p>Penalties · {m.score.p.join(" – ")}</p>}
       </div>
-      <div className="tabs">
-        {["Overview", "Prediction", "Timeline", "Lineups", "Statistics","Team news"].map(
-          (x) => (
-            <button
-              className={tab === x ? "on" : ""}
-              key={x}
-              onClick={() => set(x)}
-            >
-              {x}
-            </button>
-          ),
-        )}
-      </div>
+      <SlideTabs label="Match detail" panelId="match-detail-panel" tabs={["Overview","Prediction","Timeline","Lineups","Statistics","Team news"]} value={tab} onChange={set}/>
+      <section role="tabpanel" aria-label={tab} id="match-detail-panel">
       {tab === "Overview" && (
         <>
           <Section title="Head-to-head" />
@@ -186,6 +179,7 @@ export function Match() {
         ) : (
           <Empty>No detailed match statistics in this source.</Empty>
         ))}
+      </section>
     </>
   );
 }
@@ -201,7 +195,7 @@ export function Player() {
         <Save kind="players" id={id} />
       </Header>
       <div className="twocol playerprofile">
-        <PlayerCard p={p} />
+        <PlayerCard p={p} portrait={p.photo&&<ProfileFoil name={p.name} src={mediaPath(p.photo)} fallback={<ProviderImage name={p.name} src={p.photo}/>}/>} />
         <div className="panel">
           <h2>Player profile</h2>
           {[
@@ -253,7 +247,7 @@ export function Player() {
           </div>
         ))}
       </div>
-      <Link className="secondary" to={href("players",p.id)+"/news"}>News &amp; controversies</Link><Section title="Availability"/><div className="panel"><strong>{p.availability?.status||"Unknown"}</strong><p>{p.availability?.reason||"No current verified availability report."}</p>{p.availability?.source&&<small>{p.availability.source} � {p.availability.verification} � Updated {date(p.availability.fetchedAt,true)}</small>}{p.availability?.reportedReturn&&<p>Return date (reported estimate) � {date(p.availability.reportedReturn)}</p>}{p.availability?.fixtureDate&&<p>Affected fixture � {date(p.availability.fixtureDate,true)}</p>}</div>{p.statusHistory?.map((e:any,i:number)=><p key={i}>{e.source} · {e.verification} · {date(e.fetchedAt,true)} · {e.status} · {e.reason}</p>)}<Section title="Career history" />
+      <Link className="secondary" to={href("players",p.id)+"/news"}>News &amp; controversies</Link><Section title="Availability"/><div className="panel"><strong>{p.availability?.status||"Unknown"}</strong><p>{p.availability?.reason||"No current verified availability report."}</p>{p.availability?.source&&<small>{p.availability.source} · {p.availability.verification} · Updated {date(p.availability.fetchedAt,true)}</small>}{p.availability?.reportedReturn&&<p>Return date (reported estimate) · {date(p.availability.reportedReturn)}</p>}{p.availability?.fixtureDate&&<p>Affected fixture · {date(p.availability.fixtureDate,true)}</p>}</div>{p.statusHistory?.map((e:any,i:number)=><p key={i}>{e.source} · {e.verification} · {date(e.fetchedAt,true)} · {e.status} · {e.reason}</p>)}<Section title="Career history" />
       {p.career?.length ? (
         <div className="panel">
           {p.career.map((x: any, i: number) => (
@@ -298,7 +292,7 @@ export function Predictions() {
   const m = matches.find((x) => x.id === chosen) || matches[0];
   return (
     <>
-      <Header kicker="Football intelligence" title="AI predictions" />
+      <div className="predictionHeading"><Header kicker="Football intelligence" title="AI predictions" /><ForecastCrystal/></div>
       {m ? (
         <>
           <label className="filters">
@@ -312,6 +306,7 @@ export function Predictions() {
             </select>
           </label>
           <Forecast id={m.id} />
+          <OutlineCards items={matches.slice(0,3).map(x=>({label:x.home+" vs "+x.away,href:href("matches",x.id),image:x.homeLogo?mediaPath(x.homeLogo):undefined}))}/>
           <p>Analytical estimate, not a guaranteed result.</p>
           <p>
             <Link to={href("matches", m.id)}>Open match centre</Link>

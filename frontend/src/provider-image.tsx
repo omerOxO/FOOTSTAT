@@ -9,11 +9,7 @@ export function ProviderImage({
   className?: string;
 }) {
   const [failed, setFailed] = useState("");
-  const local = src?.startsWith("/media/")
-    ? src
-    : src
-      ? "/api/media?src=" + encodeURIComponent(src)
-      : "";
+  const local=mediaPath(src);
   return local && failed !== local ? (
     <img
       className={className}
@@ -40,3 +36,5 @@ export {
   ProviderImage as LeagueLogo,
   ProviderImage as PlayerPhoto,
 };
+
+export function mediaPath(src?:string){return src?.startsWith("/media/")?src:src?"/api/media?src="+encodeURIComponent(src):""}

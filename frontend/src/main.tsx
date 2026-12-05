@@ -20,6 +20,7 @@ import { Store } from "./state";
 import { Directory, Fixtures, Profile, News } from "./explore";
 import { Favourites, Settings } from "./personal";
 import "./style.css";
+import "./components/animations/football-effects.css";
 const load = (key: "Predictions" | "Match" | "Analytics" | "Player") =>
   lazy(() => import("./intelligence").then((m) => ({ default: m[key] })));
 const Predictions = load("Predictions"),

@@ -8,7 +8,7 @@ import {
   ScanLine,
   Trophy,
 } from "lucide-react";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import {
   useApi,
   href,
@@ -31,10 +31,10 @@ import {
   Crest,
   Save,
 } from "./ui";
-export function PlayerCard({ p }: { p: any }) {
+export function PlayerCard({ p, portrait }: { p: any; portrait?: React.ReactNode }) {
   return (
     <Link to={href("players", p.id)} className="playercard">
-      <ProviderImage name={p.name} src={p.photo}/>
+      {portrait ?? <ProviderImage name={p.name} src={p.photo}/>}
       <div className="cardedges" />
       <div className="cardtop">
         <span>FS</span>

@@ -1,23 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useApi, href, date } from "./services";
 import { Empty, Header, QueryState, Section } from "./ui";
-export function GlowCursor() {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const media = matchMedia(
-      "(pointer:fine) and (hover:hover) and (prefers-reduced-motion:no-preference)",
-    );
-    const move = (e: PointerEvent) => {
-      if (media.matches && ref.current)
-        ref.current.style.transform =
-          "translate(" + e.clientX + "px," + e.clientY + "px)";
-    };
-    window.addEventListener("pointermove", move, { passive: true });
-    return () => window.removeEventListener("pointermove", move);
-  }, []);
-  return <div className="pointerglow" aria-hidden ref={ref} />;
-}
 export function PlayerWatch({ teams }: { teams?: string[] }) {
   const q = useApi("player-watch");
   const rows = (q.data || []).filter(
@@ -80,34 +64,5 @@ export function PlayerNews() {
         <Empty>No verified player-linked articles in the current feed.</Empty>
       )}
     </>
-  );
-}
-export function DeskNavigation() {
-  return (
-    <details className="deskmenu">
-      <summary>Explore FOOTSTAT</summary>
-      <div>
-        {[
-          ["Matches", "/live"],
-          ["Fixtures", "/fixtures"],
-          ["Results", "/results"],
-          ["Leagues", "/competitions"],
-          ["News", "/news"],
-          ["Players", "/players"],
-          ["Predictions", "/predictions"],
-          ["Stats", "/analytics"],
-        ].map(([n, p]) => (
-          <Link
-            to={p}
-            key={p}
-            onClick={(e) =>
-              e.currentTarget.closest("details")?.removeAttribute("open")
-            }
-          >
-            {n}
-          </Link>
-        ))}
-      </div>
-    </details>
   );
 }
