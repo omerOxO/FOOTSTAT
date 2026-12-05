@@ -430,6 +430,18 @@ export function football(db?: PrismaClient,scores:()=>{updated:unknown,matches:a
       ),
     });
   });
+  r.get("/news/:id", async (req,res)=>{
+    const id=req.params.id;
+    let story=res.locals.news.find((n:any)=>n.id===id);
+    if(!story && live)story=(await cachedUpdates(db!,"transfers")).find(n=>n.id===id);
+    if(!story && replay)story=editorial.transfers.find((n:any)=>n.id===id);
+    if(!story)return void res.status(404).json({error:"Article unavailable"});
+    const related=res.locals.news.filter((n:any)=>n.id!==id && (
+      n.matchId && n.matchId===story.matchId ||
+      n.players?.some((p:string)=>story.players?.includes(p)) ||
+      n.teams?.some((t:string)=>story.teams?.includes(t)))).slice(0,4);
+    res.json({...story,related});
+  });
   r.get(["/news", "/transfers", "/injuries", "/socials"], async (req, res) =>
     res.json(
       live && (req.path === "/injuries" || req.path === "/transfers")

@@ -4,7 +4,10 @@ import { XMLParser } from "fast-xml-parser";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-const cache = path.resolve(".football-iq/news.json");
+const feedUrl=process.env.NEWS_RSS_URL;
+const publisherName=process.env.NEWS_PUBLISHER;
+const feedKey=createHash("sha256").update(JSON.stringify([feedUrl,publisherName])).digest("hex");
+const cache = path.resolve(".football-iq","news-"+feedKey+".json");
 type Story = {
   id: string;
   headline: string;
@@ -21,9 +24,10 @@ let feed: { stories: Story[]; retrievedAt: string | null } = {
   stories: [],
   retrievedAt: null,
 };
-if (fs.existsSync(cache)) {
+if (feedUrl && publisherName && fs.existsSync(cache)) {
   try {
-    feed = JSON.parse(fs.readFileSync(cache, "utf8"));
+    const stored=JSON.parse(fs.readFileSync(cache,"utf8"));
+    if(Array.isArray(stored.stories) && stored.stories.every((s:Story)=>s.publisher===publisherName && s.status && s.reliability && Number.isFinite(Date.parse(s.date)) && Number.isFinite(Date.parse(s.fetchedAt)))) feed=stored;
   } catch {
     console.warn("News cache unavailable");
   }
@@ -34,8 +38,7 @@ const plain = (value: unknown) =>
     .replace(/<[^>]*>/g, "")
     .trim();
 export function startNews() {
-  const url = process.env.NEWS_RSS_URL,
-    publisher = process.env.NEWS_PUBLISHER;
+  const url = feedUrl, publisher = publisherName;
   if (!url || !publisher) return () => {};
   if (new URL(url).protocol !== "https:")
     throw Error("NEWS_RSS_URL requires HTTPS");

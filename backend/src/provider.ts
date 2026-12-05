@@ -471,6 +471,7 @@ export async function readProviderSnapshot(db: PrismaClient) {
       id: r.id,
       competition: r.season.competition.name,
       competitionId: r.season.competitionId,
+      leagueLogo: r.season.competition.logo,
       season: String(r.season.year),
       date: r.date.toISOString(),
       home: r.home.name,

@@ -40,7 +40,13 @@ async function load(db: PrismaClient) {
       /* PostgreSQL remains available on cache failure. */
     }
   }
-  const value = await readProviderSnapshot(db);
+  let value: Snapshot;
+  try {
+    value = await readProviderSnapshot(db);
+  } catch (error) {
+    if (!memory) throw error;
+    return {...memory.value, stale:true, error:"Provider storage temporarily unavailable"};
+  }
   memory = { value, expires: Date.now() + 5000 };
   if (redis?.status === "ready")
     await redis.set(key, JSON.stringify(value), "EX", 10).catch(() => {});

@@ -1213,6 +1213,29 @@
           }
         ]
       }
+    },
+    "/news/{id}": {
+      "get": {
+        "summary": "Read an attributed article and related internal coverage",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Article, source and related stories"
+          },
+          "404": {
+            "description": "Article unavailable"
+          }
+        }
+      }
     }
   }
 }

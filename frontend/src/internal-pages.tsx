@@ -18,10 +18,9 @@ export function Entry({
 }
 export function Article() {
   const { id } = useParams();
-  const q = useApi("news"),
-    t = useApi("transfers");
-  const n = [...(q.data || []), ...(t.data || [])].find((v) => v.id === id);
-  if (!n && (!q.data || !t.data)) return <QueryState query={!q.data ? q : t} />;
+  const query=useApi("news/"+encodeURIComponent(id || ""));
+  if(!query.data)return <QueryState query={query}/>;
+  const n=query.data;
   return n ? (
     <article className="panel">
       <Header kicker={n.category} title={n.headline} />
@@ -39,6 +38,7 @@ export function Article() {
           <Link to={"/teams/" + encodeURIComponent(t)}>{t}</Link>
         </p>
       ))}
+    {n.related?.length>0&&<section><h2>Related coverage</h2>{n.related.map((item:any)=><p key={item.id}><Link to={"/news/"+encodeURIComponent(item.id)}>{item.headline}</Link></p>)}</section>}
     </article>
   ) : (
     <Empty>Article unavailable.</Empty>
